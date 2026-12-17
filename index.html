@@ -22,6 +22,41 @@ let W,H,fov=1.3
 function resize(){let r=min(devicePixelRatio,1.6,2000/innerWidth);W=canvas.width=hud.width=Math.round(innerWidth*r);H=canvas.height=hud.height=Math.round(innerHeight*r);gl?.viewport(0,0,W,H)}
 onresize=resize;resize()
 let verts=[],origin=[0,0,0,0],program,level,live,weaponBuffer
+let ctx,frame,pixels,depth,sw,sh
+function software(){
+if(!ctx)ctx=canvas.getContext('2d',{alpha:false})
+sw=canvas.width=Math.min(W,800);sh=canvas.height=Math.round(sw*H/W)
+frame=ctx.createImageData(sw,sh);pixels=new Uint32Array(frame.data.buffer);depth=new Float32Array(pixels.length)
+}
+function raster(a,b,c,color){
+let x0=a[0],y0=a[1],u=b[0]-x0,v=b[1]-y0,m=c[0]-x0,n=c[1]-y0,det=u*n-m*v
+if(abs(det)<.001)return
+let left=max(0,Math.ceil(min(x0,b[0],c[0]))),right=min(sw-1,Math.floor(max(x0,b[0],c[0]))),top=max(0,Math.ceil(min(y0,b[1],c[1]))),bottom=min(sh-1,Math.floor(max(y0,b[1],c[1])))
+if(left>right||top>bottom)return
+let da=n/det,db=-v/det,d1=b[2]-a[2],d2=c[2]-a[2]
+for(let j=top;j<=bottom;j++){
+let A=((left-x0)*n-(j-y0)*m)/det,B=((j-y0)*u-(left-x0)*v)/det,k=j*sw+left
+for(let i=left;i<=right;i++,k++,A+=da,B+=db)if(A>=-1e-6&&B>=-1e-6&&A+B<=1.000001){
+let z=a[2]+A*d1+B*d2;if(z>=depth[k]){pixels[k]=color;depth[k]=z}}}}
+function paint(b,x,y,z,a,p,f){
+let S=sin(a),C=cos(a),U=sin(p),V=cos(p),buf=b.data,lens=sh*.5*f
+if(b===level)pixels.fill(0xfff5b859)
+if(b!==live)depth.fill(0)
+for(let i=0;i<buf.length;i+=18){
+let arr=[],fog=0
+for(let j=i;j<i+18;j+=6){let dx=buf[j]-x,dy=buf[j+1]-y,dz=buf[j+2]-z,t=dx*S+dz*C,d=t*V+dy*U;arr.push([dx*C-dz*S,dy*V-t*U,d]);fog+=d}
+if(arr.every(q=>q[2]<.055))continue
+let pts=[]
+for(let j=0;j<3;j++){let q=arr[j],r=arr[(j+1)%3];if(q[2]>=.055)pts.push(q)
+if((q[2]<.055)!==(r[2]<.055)){let t=(.055-q[2])/(r[2]-q[2]);pts.push([q[0]+t*(r[0]-q[0]),q[1]+t*(r[1]-q[1]),.055])}}
+for(let q of pts){q[2]=1/q[2];q[0]=sw/2+q[0]*lens*q[2];q[1]=sh/2-q[1]*lens*q[2]}
+let k=cap((fog/3-6)/43,0,1);k=k*k*(3-2*k)*.77
+let color=0xff000000|(min(255,(buf[i+3]*(1-k)+.77*k)*255))|(min(255,(buf[i+4]*(1-k)+.89*k)*255)<<8)|(min(255,(buf[i+5]*(1-k)+k)*255)<<16)
+raster(pts[0],pts[1],pts[2],color);if(pts.length===4)raster(pts[0],pts[2],pts[3],color)
+}
+ctx.putImageData(frame,0,0)
+}
+
 function shader(type,s){let o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(program,o)}
 function initGL(){
 program=gl.createProgram()
@@ -33,8 +68,8 @@ shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 tint;void main()
 gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
 level=gl.createBuffer();live=gl.createBuffer();weaponBuffer=gl.createBuffer();arena();upload(level)
 }
-function upload(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);b.n=verts.length/6;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),b===level?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);verts=[]}
-function render(b,x,y,z,a,p,f){gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let [key,i] of [['pos',0],['col',12]]){let l=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i)}
+function upload(b){if(!gl){b.data=new Float32Array(verts);verts=[];return}gl.bindBuffer(gl.ARRAY_BUFFER,b);b.n=verts.length/6;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),b===level?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);verts=[]}
+function render(b,x,y,z,a,p,f){if(!gl)return paint(b,x,y,z,a,p,f);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let [key,i] of [['pos',0],['col',12]]){let l=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i)}
 gl.uniform3f(gl.getUniformLocation(program,'eye'),x,y,z);gl.uniform4f(gl.getUniformLocation(program,'rot'),sin(a),cos(a),sin(p),cos(p));gl.uniform2f(gl.getUniformLocation(program,'lens'),f*H/W,f);gl.drawArrays(gl.TRIANGLES,0,b.n)}
 function vertex(q,c,s){verts.push(...q,(c>>16)*s/255,((c>>8)&255)*s/255,(c&255)*s/255)}
 function point(x,y,z){let [X,Y,Z,a]=origin;return [X+x*cos(a)+z*sin(a),Y+y,Z+z*cos(a)-x*sin(a)]}
@@ -236,17 +271,17 @@ if(msg){panel(u-126,v+73,252,44);label(msg,u,v+101)}
 if(keys.Tab){panel(u-240,v-182,480,364);label('团队战绩　　　　 击破　 /　 阵亡',u,v-138,20);players.slice().sort((a,b)=>a.team-b.team||b.k-a.k).forEach((q,i)=>{label(q.n+(q.ai?'  BOT':''),u-190,v-88+i*46,18,colors[q.team],'left');label(q.k+'    /    '+q.d,u+112,v-88+i*46,18)})}
 g.restore()}
 function draw(t){
-g.clearRect(0,0,W,H);gl.clearColor(.35,.72,.96,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+g.clearRect(0,0,W,H);gl?.clearColor(.35,.72,.96,1);gl?.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 if(mode!=='play'){
-let a=.23+sin(t*.45)*.21
+let a=.60+sin(t*.45)*.17
 render(level,-2,1.35,-14,0,-.08,1.6)
-bot({team:1,x:1.09,z:-10.42,a:PI+.48,id:1,g:1},t);bot({team:0,x:-1.33,z:-11.41,a:PI+a,id:2,g:gun},t)
+bot({team:1,x:.96,z:-10.13,a:PI+.88,id:1,g:1},t);bot({team:0,x:-1.39,z:-11.41,a:PI+a,id:2,g:gun},t)
 upload(live);render(live,-2,1.35,-14,0,-.08,1.6);return}
 let p=myPlayer();if(!p)return;fov=ads?1.95:1.28
 for(let q of players)if(q!==p&&!q.dead)bot(q,t)
 upload(live);for(let b of [level,live])render(b,p.x,1.43,p.z,yaw,pitch,fov)
 if(!p.dead){
-gl.clear(gl.DEPTH_BUFFER_BIT);let bob=p.walk?.012*sin(t*13):0
+gl?.clear(gl.DEPTH_BUFFER_BIT);let bob=p.walk?.012*sin(t*13):0
 origin=[ads?0:.32,(ads?-.254:-.345)+bob+(p.flash?.018:0)-(p.reload?.25:0),.81-(p.flash?.075:0),ads?0:-.115]
 rifle(p.g?0xff759f:cyan,p.g);shape(-.05,-.17,.18,.22,.22,.27,navy,.065);shape(-.11,-.27,.14,.21,.22,.22,p.team?peach:cyan,.04)
 if(p.flash)shape(0,0,p.g?.58:.77,.18,.18,.32,0xffe17d,.084)
@@ -260,5 +295,6 @@ if(host){for(let [id,v] of links)if(t-v.t>12)drop(id);if(links.size)state()}
 else if(['room','play','end'].includes(mode)){if(t-received>12)lost();else send(mode==='play'?{type:'input',...input()}:{type:'ping'})}
 if(mode==='play'){for(let k of ['heal','scan','load','dash','tap'])controls[k]=false}}
 draw(t);requestAnimationFrame(loop)}
-if(gl){initGL();requestAnimationFrame(loop)}else{note('此设备未启用 WebGL，请开启硬件加速或选择经典单人攻防。');for(let id of ['create','join','practice'])$(id).disabled=true}
+if(gl)initGL();else{level={};live={};weaponBuffer={};arena();upload(level);software();onresize=()=>{resize();software()}}
+requestAnimationFrame(loop)
 </script></html>
