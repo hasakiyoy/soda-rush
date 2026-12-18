@@ -3,9 +3,9 @@
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0c1b35;color:#fff;font:15px system-ui}canvas,section{position:fixed;inset:0;width:100%;height:100%}#hud{pointer-events:none}section{display:flex;align-items:center;background:linear-gradient(90deg,#091932f7 0%,#0b213edb 31%,transparent 76%);padding:5vw;overflow:auto}main{width:min(440px,90vw);margin:auto 0}h1{font:italic 1000 clamp(52px,6.7vw,106px)/1 system-ui;letter-spacing:-.07em;margin:20px 0 26px;text-shadow:0 6px #162843}em,b{color:#c9ff62}b{font:bold italic 16px Arial;letter-spacing:3px}button,input,a{font:700 15px system-ui;color:white;background:#162e49e8;border:1px solid #ffffff42;padding:13px;border-radius:10px;text-decoration:none;min-width:0}button,a{cursor:pointer;text-align:center}button:hover,a:hover,.selected{color:#c9ff62;border-color:#c9ff62}button:disabled{opacity:.45;cursor:default}.row{display:flex;gap:9px;margin:10px 0}.row>*{flex:1}.hot{display:block;width:100%;background:#c9ff62;color:#11253e;font-size:19px;border:0;padding:16px}.hot:hover{color:#11253e;background:#e1ffa1}small,p{line-height:1.85;color:#d3e9fa}#note{color:#ffe6a2;white-space:pre-line}#teams{white-space:pre-line;line-height:2}#teams div{background:#10213ae6;padding:13px;border-radius:10px;color:#65faff}#teams div+div{color:#ff9a92}[hidden]{display:none!important}@media(max-height:620px){main{zoom:.8}section{padding:2vw 5vw}}
 button,input,a,.row>div,#teams div{border-radius:2px}main{width:min(428px,88vw)}section{background:linear-gradient(90deg,#0c1728fa,#102338db 30%,transparent 68%)}.hot{background:#ff5c59;color:white;clip-path:polygon(0 0,100% 0,100% 78%,97% 100%,0 100%)}.hot:hover{background:#f87f69}em,b,.selected,button:hover{color:#80f6df}button:hover,.selected{border-color:#74efde}.selected{background:#24515a}h1{font-size:clamp(50px,6vw,95px)}#note{font-size:13px}small{font-size:13px}@media(max-height:780px){main{zoom:.85}}@media(max-height:590px){main{zoom:.72}} </style>
 <canvas id="game"></canvas><canvas id="hud"></canvas>
-<section id="menu"><main><b>◆　SODA RUSH　 /　 TACTICS</b><h1 id="title">汽水<em>突袭</em></h1>
-<div id="setup"><div class="row"><button class="selected" id="dust">沙漠灰 · 双塔镇</button><button id="port">雾港行动</button></div><div class="row"><button id="big" class="selected">5 VS 5</button><button id="small">3 VS 3</button></div>
-<div class="row"><input id="nick" maxlength="10" placeholder="你的昵称" aria-label="昵称"><button id="gun">突击 · 岚影 ⇄</button></div>
+<section id="menu"><main><b>◆　SODA RUSH　 /　 TACTICS 2.1</b><h1 id="title">汽水<em>突袭</em></h1>
+<div id="setup"><div class="row"><button id="dem" class="selected">经典爆破</button><button id="dm">团队竞技</button></div><div class="row"><button class="selected" id="dust">沙漠灰 · 双塔镇</button><button id="port">雾港行动</button></div><div class="row"><button id="big" class="selected">5 VS 5</button><button id="small">3 VS 3</button></div>
+<div class="row"><input id="nick" maxlength="10" placeholder="你的昵称" aria-label="昵称"><button id="gun" style="display:none">突击 · 岚影 ⇄</button></div>
 <button class="hot" id="create">创建好友房　↗</button>
 <div class="row"><input id="code" maxlength="6" placeholder="输入 6 位房间码" aria-label="房间码"><button id="join">加入房间</button></div>
 <div class="row"><button id="practice">人机热身</button><a href="classic.html">经典单人攻防</a></div></div>
@@ -13,7 +13,7 @@ button,input,a,.row>div,#teams div{border-radius:2px}main{width:min(428px,88vw)}
 <div class="row"><button id="switcher">切换阵营</button><button id="invite">复制邀请链接</button></div>
 <button id="start" class="hot">开始比赛</button></div>
 <p id="note"></p><button hidden id="leave">返回大厅</button>
-<label style="display:flex;align-items:center;gap:12px;margin-top:12px">鼠标灵敏度<input style="flex:1;padding:0;accent-color:#70fcea" type="range" id="sens" min="20" max="300" step="5" value="100"><span id="pct">100%</span></label><p><small>WASD 移动　左键射击　右键瞄准　R 换弹<br>Q 扫描　E 回血　Shift 冲刺　Tab 战绩　Esc 菜单<br>C 掩体　Ctrl / V 蹲下　空格跳跃<br>Z 烟雾弹　X 闪光弹　G 手榴弹</small></p></main></section>
+<label style="display:flex;align-items:center;gap:12px;margin-top:12px">鼠标灵敏度<input style="flex:1;padding:0;accent-color:#70fcea" type="range" id="sens" min="20" max="300" step="5" value="100"><span id="pct">100%</span></label><p><small>WASD 移动　左键射击　右键瞄准　R 换弹<br>Q 扫描　E 回血　Shift 冲刺　Tab 战绩　Esc 菜单<br>C 掩体　Ctrl / V 蹲下　空格跳跃<br>B 商店　1 / 2 切枪　F 交互　← → 观战<br>Z 烟雾弹　X 闪光弹　G 手榴弹</small></p></main></section>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),canvas=$('game'),hud=$('hud'),g=hud.getContext('2d'),gl=canvas.getContext('webgl',{antialias:true,alpha:false}),{sin,cos,hypot,atan2,PI,abs,min,max,random}=Math
@@ -66,7 +66,7 @@ gl_Position=vec4((v.x*rot.y-v.z*rot.x)*lens.x,(v.y*rot.w-z*rot.z)*lens.y,d*1.001
 tint=mix(col,vec3(.77,.89,1.),(d>36.?0.:smoothstep(7.,43.,d)*.67));}`)
 shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 tint;void main(){gl_FragColor=vec4(tint,1.);}`)
 gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
-level=gl.createBuffer();live=gl.createBuffer();weaponBuffer=gl.createBuffer();arena();upload(level)
+level=gl.createBuffer();live=gl.createBuffer();weaponBuffer=gl.createBuffer();arena();scenery();upload(level)
 }
 function upload(b){if(!gl){b.data=new Float32Array(verts);verts=[];return}gl.bindBuffer(gl.ARRAY_BUFFER,b);b.n=verts.length/6;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),b===level?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);verts=[]}
 function render(b,x,y,z,a,p,f){if(!gl)return paint(b,x,y,z,a,p,f);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let [key,i] of [['pos',0],['col',12]]){let l=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i)}
@@ -89,7 +89,7 @@ let mapId=0,sensitivity=1,bombs=[]
 function mapChoice(id){
 $('dust').className=id?'':'selected';$('port').className=id?'selected':''
 if(mapId===id)return
-mapId=id;blocks.length=0;origin=[0,0,0,0];verts=[];arena();upload(level)}
+mapId=id;blocks.length=0;origin=[0,0,0,0];verts=[];arena();scenery();upload(level)}
 $('dust').onclick=()=>mapChoice(0);$('port').onclick=()=>mapChoice(1)
 function sens(){sensitivity=+$('sens').value/100;$('pct').textContent=$('sens').value+'%';try{localStorage.sodaSensitivity=$('sens').value}catch{}}
 try{$('sens').value=localStorage.sodaSensitivity||100}catch{}
@@ -213,6 +213,7 @@ for(let i=start;i<verts.length;i+=6){
 let a=verts[i]-X,b=verts[i+1]-Y,c=verts[i+2]-Z,u=a*C-c*S,v=a*S+c*C,j=b*cos(angle)-v*sin(angle),l=v*cos(angle)+b*sin(angle),m=u*cos(side)-j*sin(side)
 verts[i]=X+m*C+l*S;verts[i+1]=Y+j*cos(side)+u*sin(side);verts[i+2]=Z+l*C-m*S}}
 function rifle(c,w,first=false){
+if(w===3){shape(0,0,-.05,.108,.118,.39,steel,.016);shape(0,.062,-.054,.104,.067,.394,ink,.012);shape(0,.101,-.192,.063,.02,.034,c);tilt(0,-.122,-.14,.098,.203,.125,ink,.014,.19);if(first){shape(0,-.126,-.15,.168,.158,.17,steel,.03);tilt(.043,-.257,-.228,.154,.33,.154,ink,.032,.74,-.25)}return}
 let long=w===2,d=long?.61:w?.32:.46,accent=long?0xf5ae54:w?0xf17c52:c
 shape(0,0,0,.105,.116,.42,ink,.013)
 shape(0,.036,.20,.093,.084,d,steel,.011)
@@ -280,11 +281,147 @@ for(let s of [-1,1])shape(s*.163,1.681,-.017,.06,.161,.142,ink,.016)
 if(style===2){shape(0,1.822,-.045,.397,.227,.424,0x756654,.063);tilt(0,1.638,-.18,.394,.309,.137,0x756654,.042,.24)}
 else if(style===1){shape(0,1.856,0,.301,.099,.296,0x747484,.037);shape(0,1.854,.042,.067,.111,.274,c,.018)}
 else{shape(0,1.805,.11,.344,.043,.219,ink,.01);shape(0,1.869,0,.081,.046,.274,b)}
+for(let side of [-1,1]){shape(side*.195,1.068,.19,.08,.161,.093,leather,.01);shape(side*.173,1.695,.026,.056,.09,.116,c,.011);tilt(side*.119,1.32,.22,.044,.251,.023,trim,0,0,side*.39)}
+shape(-.155,1.835,-.05,.017,.285,.017,ink);shape(0,1.19,-.32,.21,.02,.031,c)
 let [x,y,z]=point(.11,1.33,.39);origin=[x,y,z,p.a-.23];rifle(c,p.g);if(p.flash>0)shape(0,0,p.g===2?.85:p.g?.56:.69,.115,.128,.262,0xffd280,.038);low=false
 for(let i=from+1;i<verts.length;i+=6)verts[i]=verts[i]*(p.duck?.69:1)+(p.up||0)
 }
 let size=5,walls=[],kits=[],feed=[]
-const mags=[30,8,5],guns=['突击 · 岚影','破阵 · 重霰','侦察 · 长弓']
+let demolition=true,op={},shop=true,watch=0,bag=[],clock=0
+const zones=[{x:-8,z:0,n:'A'},{x:8,z:0,n:'B'}],prices=[1900,1250,3300,0],sites=p=>zones.find(o=>dist(o,p)<2.1&&clear(p,o)),alive=t=>players.filter(p=>p.team===t&&p.hp>0)
+for(let id of ['dem','dm'])$(id).onclick=()=>{demolition=id==='dem';$('dem').className=demolition?'selected':'';$('dm').className=demolition?'':'selected';$('gun').style.display=demolition?'none':''}
+function equip(p,g){p.g=g;p.ammo=mags[g];p.loading=false;p.reload=0}
+function order(p,i){
+if(i===4){if(!p.armor&&p.cash>=650){p.armor=50;p.cash-=650}return}
+if(!Number.isInteger(i)||i<0||i>3||p.cash+p.paid<prices[i])return
+p.cash+=p.paid-prices[i];p.paid=prices[i];p.primary=i===3?null:i;equip(p,i)}
+function nextRound(){marks=[];shells=[];
+let n=score[0]+score[1]+1,atk=n<=2?0:n<=4?1:0
+resetGear();kits=[];bag=[];time=15
+op={n,atk,stage:'buy',owner:-1,device:null,reason:''}
+for(let p of players){
+spawn(p);delete inputs[p.id];p.shot=null;p.bloom=0;p.shield=0;p.paid=0;p.primary=null;p.reserve=12;p.work=0;p.cash=n===1?2700:min(9000,p.cash);equip(p,3)
+if(p.ai){order(p,p.cash>=3950&&p.id%3===2?2:p.id%2?0:1);order(p,4)}}
+op.owner=alive(atk)[(n-1)%size].id
+}
+function won(team,reason){
+score[team]++;op.stage='result';op.reason=names[team]+'队胜利 · '+reason;time=4
+for(let p of players)p.cash+=p.team===team?2400:1750
+}
+function reward(p,q){if(!demolition){score[p.team]++;return}
+p.cash+=300;q.dead=999;q.walk=false;q.work=0
+if(q.primary!=null)bag.push({x:q.x,z:q.z,g:q.primary,ammo:q.g===3?q.saved:q.ammo})
+if(q.id===op.owner){op.owner=-1;op.device={x:q.x,z:q.z}}
+}
+function task(p){
+if(p.dead||!demolition)return ''
+if(op.stage==='armed')return p.team!==op.atk&&dist(p,op.device)<1.65&&clear(p,op.device)?'拆除':''
+if(op.stage!=='fight')return ''
+if(p.team===op.atk){
+if(op.owner===-1&&dist(p,op.device)<1.6&&clear(p,op.device))return '拾取装置'
+if(p.id===op.owner&&sites(p))return '安装'}
+return bag.some(o=>dist(o,p)<1.25&&clear(p,o))?'拾取武器':''}
+function interact(p,u,dt){
+let a=task(p)
+if(!a||!u.use||p.up){p.work=0;return false}
+p.walk=false;p.flash=0
+if(a==='拾取装置'){op.owner=p.id;op.device=null;return true}
+if(a==='拾取武器'){let i=bag.findIndex(o=>dist(o,p)<1.25&&clear(p,o));let item=bag.splice(i,1)[0];if(p.g===3)p.reserve=p.ammo;p.primary=item.g;equip(p,item.g);p.ammo=item.ammo;p.cd=.32;return true}
+p.work+=dt
+if(p.work>=(a==='安装'?4:7)){
+p.work=0;p.cash+=400
+if(a==='安装'){op.stage='armed';op.device={x:p.x,z:p.z,n:sites(p).n};op.owner=-1;time=40;feed=[]}
+else won(p.team,'已拆除装置')}
+return true}
+function objectiveAI(p){
+if(!demolition)return null
+let a=task(p)
+if(a&&a!=='拾取武器')return {use:true}
+let attacking=p.team===op.atk,goal=op.device||zones[op.n%2]
+if(op.stage==='armed'&&attacking)return null
+if(op.stage==='fight'&&(!attacking||op.owner>=0&&p.id!==op.owner))return null
+let q=clear(p,goal)?goal:nav(p,goal)
+return {a:atan2(q.x-p.x,q.z-p.z),p:0,f:1}}
+function stageTick(dt){
+if(op.stage==='result'){
+if(time<=0){if(max(...score)>=3){mode='end';paused=false;release();lobby();state()}else nextRound()}return true}
+if(op.stage==='buy'){
+for(let p of players){let u=p.id?inputs[p.id]:controls;if(u?.order!=null){order(p,u.order);delete u.order}}
+if(time<=0){op.stage='fight';time=90}return true}
+return false}
+function adjudicate(){
+if(op.stage==='result')return
+if(!alive(1-op.atk).length)won(op.atk,'防守方全灭')
+else if(op.stage==='armed'){if(time<=0)won(op.atk,'装置引爆')}
+else if(!alive(op.atk).length||time<=0)won(1-op.atk,time<=0?'守住目标':'进攻方全灭')}
+function trails(t){
+marks=marks.filter(m=>t-m.t<2.6).slice(-40)
+for(let m of marks){
+let age=t-m.t,L=m.length
+origin=[m.x,m.y,m.z,m.angle]
+if(age<.068&&L>1.6)tilt(0,(L+1.4)*.5*Math.tan(m.aim),(L+1.4)*.5,.016,.016,(L-1.4)/cos(m.aim),0xffdb8c,0,-m.aim)
+if(m.wall&&L<32&&m.y+L*Math.tan(m.aim)<2.2)shape(0,L*Math.tan(m.aim),L,.075,.075,.048,age<.09?gold:ink)}
+origin=[0,0,0,0]}
+function deviceDraw(t){
+for(let z of zones){
+origin=[z.x,0,z.z,0]
+for(let i=0;i<16;i++){origin[3]=i*PI/8;shape(0,.034,2,.63,.018,.073,z.n==='A'?gold:cyan)}
+}
+if(op.device){let b=op.device;origin=[b.x,0,b.z,t];tube(0,.29,0,.49,.52,ink);tube(0,.46,0,.51,.11,sin(13*t)>0?peach:gold)}
+for(let b of bag){origin=[b.x,.27,b.z,t*.6];rifle(gold,b.g)}
+origin=[0,0,0,0]}
+function overlay(p,t,w,h){
+let u=w/2,v=h/2,local=myPlayer(),atk=local.team===op.atk
+for(let z of zones){label(z.n,103+z.x*6,130,16,'#ffda85')}
+let marker=op.device||players.find(q=>q.id===op.owner)
+if(marker&&(atk||op.stage==='armed'))label('◆',103+marker.x*6,130-marker.z*6,14,'#fff')
+let a=task(local),line=op.stage==='result'?op.reason:op.stage==='buy'?'购买阶段 · B 开关商店':op.stage==='armed'?op.device.n+' 点已安装 · '+(atk?'保护装置':'长按 F 拆除'):atk?(local.id===op.owner?'携带装置 · 前往 A / B 点':op.owner<0?'捡回装置':'护送队友'):'守住 A / B 点'
+panel(u-221,89,442,35);label('第 '+op.n+' 局 · '+(atk?'进攻':'防守')+'    '+line,u,112,16,'#ffe2a1')
+if(local.dead&&op.stage!=='result'){panel(u-175,h-139,350,35);label(p===local?'等待本局结束':'观战 '+p.n+'　← / → 切换队友',u,h-115)}
+if(a){panel(u-123,v+120,246,43);label('长按 F · '+a,u,v+145);if(local.work)panel(u-116,v+153,232*local.work/(a==='安装'?4:7),5,'#65ffe3')}
+if(op.stage==='buy'&&shop){
+panel(u-235,v-155,470,322,'#0c1a2af7');label('回合补给　　¥ '+local.cash,u,v-113,23,'#84f6d6')
+;[0,1,2,3,4].forEach((j)=>{let yes=j===4?local.armor:local.g===j,y=v-96+j*42;panel(u-213,y,426,37,yes?'#22635b':'#23394e');label((j+1)+'　'+(j===4?'防弹衣 +50':guns[j]),u-192,y+24,16,'white','left');label(yes?'已装备':'¥ '+(j===4?650:prices[j]),u+185,y+24,15,'#ffdf9a','right')})
+label('数字键购买 · 换枪退回原价 · B 收起',u,v+144,14)}}
+let marks=[],shells=[],heard={},lastBeat=-1,oldPhase='',kick=0,oldLife=-1
+function noise(freq,dur,volume,pan){
+if(!ac||!ac.createBuffer||volume<.001)return
+let buf=ac.createBuffer(1,Math.ceil(dur*ac.sampleRate),ac.sampleRate),arr=buf.getChannelData(0)
+for(let i=0;i<arr.length;i++)arr[i]=random()*2-1
+let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain(),st=ac.createStereoPanner(),t=ac.currentTime
+src.buffer=buf;filter.type='lowpass';filter.frequency.value=freq;st.pan.value=cap(pan,-1,1);gain.gain.value=volume;gain.gain.exponentialRampToValueAtTime(.0001,t+dur)
+src.connect(filter).connect(gain).connect(st).connect(ac.destination);src.start()}
+function ambience(p,t){
+let phase=demolition?op.stage+op.n:'dm'
+if(phase!==oldPhase){heard={};marks=[];oldPhase=phase;shop=true;sound(440,880)}
+if(op.stage==='armed'&&t-lastBeat>max(.14,time/42)){sound(1080,950);lastBeat=t}
+for(let q of players){
+let prev=heard[q.id]??={step:0},d=dist(q,p),pan=((q.x-p.x)*cos(yaw)-(q.z-p.z)*sin(yaw))/max(1,d),volume=(clear(p,q)?1:.32)/(1+d*.19)
+if(q.shot&&q.shot.id!==prev.shot&&q.flash){prev.shot=q.shot.id;marks.push({...q.shot,t});if(p===q)shells.push(t);noise([3200,1300,2000,4500][q.g],[.17,.42,.57,.12][q.g],volume*.48,pan);noise(300,.31,volume*.67,pan);if(q===p)kick=[.025,.055,.081,.027][q.g]}
+if(q.reload&&!prev.reload)noise(5000,.22,.16*volume,pan)
+if(q.dead)prev.step=t+.35;if(q.walk&&!q.up&&!q.dead&&t>prev.step){noise(mapId?850:440,.19,volume*(q.duck?.035:.25),pan);prev.step=t+(q.duck?.51:.32)}
+if(q===p&&q.hit&&!prev.hit)sound(970,1460)
+prev.hit=q.hit;prev.flash=q.flash;prev.reload=q.reload}}
+function viewer(){let p=myPlayer();if(!demolition||!p.dead)return p
+let list=alive(p.team);return list[(watch%list.length+list.length)%list.length]||p}
+function scenery(){
+origin=[0,0,0,0]
+for(let side of [-1,1]){
+for(let i=-10;i<=10;i+=5){
+origin=[side*11.99,0,i,side*PI/2]
+shape(0,3.99,0,4.96,.12,.28,ink)
+for(let j=-2;j<=2;j++){shape(j*.92,3.84,0,.14,.42,.37,steel)}
+if(!mapId){for(let j=0;j<10;j++)tilt(j*.43-1.94,2.23,-.43,.44,.065,1.28,j%2?0xb85035:milk,0,-.25)
+for(let j of [-1,1])shape(j*2,1.07,-.92,.07,2.14,.07,leather)}
+else{shape(0,3.72,0,3,.081,.35,cyan);shape(0,3.21,0,1.7,.75,.13,navy)}
+}
+for(let i=0;i<7;i++){origin=[side*9,0,side*(17+i*1.85),0];tube(-side*i*2.4,2,0,3.4,6+sin(i)*3,mapId?0x60798d:0xd09969)}
+}
+for(let b of blocks){origin=[b.x,0,b.z,0];for(let side of [-1,1]){
+shape(0,.26,side*(b.d/2+.054),b.w-.2,.042,.078,ink)
+for(let i=0;i<4;i++)tilt(-b.w/2+.34+i*.12,.37,side*(b.d/2+.08),.071,.16,.035,i%2?ink:gold,0,0,.46)}}
+origin=[0,0,0,0]}
+const mags=[30,8,5,12],guns=['突击 · 岚影','破阵 · 重霰','侦察 · 长弓','备用 · 手枪']
 function resetGear(){bombs=[];feed=[];walls=[];kits=[[-8,0],[8,0],[0,-8],[0,8]].map(([x,z])=>({x,z,cd:0}))}
 function eye(p){return (p.duck?.99:1.43)+p.up}
 function fogged(p,q){return bombs.some(b=>{
@@ -308,7 +445,7 @@ if(b.k==='light'){if(d<10&&!fogged(q,b))q.blind=max(q.blind,(1-d/10)*((b.x-q.x)*
 if(q.team===b.team||q.shield||d>=4.8)continue
 let damage=Math.ceil(124*(1-d/4.8)),soak=min(q.armor,damage)
 q.armor-=soak;q.hp=max(0,q.hp-damage+soak);q.hurt=.3
-if(!q.hp){q.dead=3;q.d++;let owner=players.find(p=>p.id===b.id);if(owner)owner.k++;score[b.team]++;feed.unshift({n:'手榴弹',target:q.n,at:time,team:b.team});feed.length=min(3,feed.length)}
+if(!q.hp){q.dead=3;q.d++;let owner=players.find(p=>p.id===b.id);if(owner)owner.k++;reward(owner||{team:b.team,cash:0},q);feed.unshift({n:'手榴弹',target:q.n,at:time,team:b.team});feed.length=min(3,feed.length)}
 }}
 bombs=bombs.filter(b=>b.fuse>0||b.ttl>0)}
 function props(t){
@@ -351,12 +488,12 @@ function spawn(p){let s=p.team?-1:1;Object.assign(p,{x:((players.filter(q=>q.tea
 const paths={},inputs={},tok=choose()+choose()
 function lobby(){paused=false;$('switcher').disabled=players.filter(p=>!p.ai&&p.team!==myPlayer()?.team).length>=size;$('teams').hidden=$('switcher').hidden=false;
 $('setup').hidden=true;$('room').hidden=false;$('leave').hidden=false;$('menu').hidden=false;$('title').textContent=mode==='end'?(score[0]===score[1]?'平局':names[+(score[1]>score[0])]+'队胜利'):'好友房'
-$('roomno').textContent=(mapId?'雾港行动':'双塔镇')+' · '+(mode==='end'?score.join(' : ')+'　·　':'')+(solo?'人机热身':'房间 '+room)+'　·　'+players.filter(p=>!p.ai).length+'/'+(size*2)+' 真人'
+$('roomno').textContent=(demolition?'爆破 · ':'竞技 · ')+(mapId?'雾港行动':'双塔镇')+' · '+(mode==='end'?score.join(' : ')+'　·　':'')+(solo?'人机热身':'房间 '+room)+'　·　'+players.filter(p=>!p.ai).length+'/'+(size*2)+' 真人'
 for(let i=0;i<2;i++){let a=players.filter(p=>p.team===i&&!p.ai).map(p=>p.n+(p.id===me?'（你）':'')+(p.id===0?' ★':'')+(mode==='end'?' '+p.k+' 击破':''));while(a.length<size)a.push('机器人补位');$('teams').children[i].textContent=names[i]+'队\n'+a.join('\n')}
 $('invite').hidden=solo;$('start').disabled=!host;$('start').textContent=host?(mode==='end'?'再来一局':'开始比赛'):'等待房主开局'
 }
 function send(o){if(conn?.open)conn.send(o);else bc?.postMessage({from:tok,o})}
-function state(){let data={mode,players,score,time,round,mapId,bombs,size,kits,walls,feed};for(let [id,l] of links)l.out({...data,me:id})}
+function state(){let data={demolition,op,bag,mode,players,score,time,round,mapId,bombs,size,kits,walls,feed};for(let [id,l] of links)l.out({...data,me:id})}
 function accept(key,out,o){
 if(!o||!host)return
 let l=[...links].find(([i,v])=>v.key===key)
@@ -367,25 +504,25 @@ links.set(id,{key,out,t:now()});players=players.filter(p=>!p.ai);players.push(fr
 let [id,v]=l;v.t=now()
 if(o.type==='leave')return drop(id)
 if(o.type==='switch')swap(id)
-if(o.type==='input'&&mode==='play')inputs[id]={...o,stamp:now()}
+if(o.type==='input'&&mode==='play'){if(demolition&&op.stage==='buy'&&o.order!=null)order(players.find(p=>p.id===id),o.order);inputs[id]={...o,order:null,slot:o.slot??inputs[id]?.slot,stamp:now()}}
 }
 function drop(id){links.delete(id);delete inputs[id];let p=players.find(p=>p.id===id);if(!p)return;if(mode==='play'){p.ai=true;p.n='接替守卫'}else{players=players.filter(p=>p!==id);lobby()}state()}
 function swap(id){if(mode==='play')return;let p=players.find(p=>p.id===id);if(p&&players.filter(q=>!q.ai&&q.team!==p.team).length<size){players=players.filter(q=>!q.ai);p.team=1-p.team;lobby();state()}else if(!id)note('对方队伍已满')}
 function receive(s){received=now();if(s.err){note(s.err);return}
 if(!s.players)return;let changed=mode!==s.mode||round!==s.round,old=JSON.stringify(players.map(p=>[p.id,p.team]))
-mapChoice(s.mapId);bombs=s.bombs;feed=s.feed;size=s.size;walls=s.walls;kits=s.kits;me=s.me;players=s.players;score=s.score;time=s.time;round=s.round;mode=s.mode
+demolition=s.demolition;op=s.op;bag=s.bag;mapChoice(s.mapId);bombs=s.bombs;feed=s.feed;size=s.size;walls=s.walls;kits=s.kits;me=s.me;players=s.players;score=s.score;time=s.time;round=s.round;mode=s.mode
 if(mode==='play'){if(changed)enter()}else if(changed||old!==JSON.stringify(players.map(p=>[p.id,p.team]))){release();note('');lobby()}}
 function network(){
 let ep=++epoch,hello={type:'join',n:$('nick').value,g:gun}
-if(window.BroadcastChannel){bc=new BroadcastChannel('dust7-'+room);bc.onmessage=({data:d})=>{if(host&&d.from){accept(d.from,o=>bc.postMessage({to:d.from,o}),d.o)}else if(!host&&d.to===tok)receive(d.o)};if(!host)send(hello)}
+if(window.BroadcastChannel){bc=new BroadcastChannel('strike21-'+room);bc.onmessage=({data:d})=>{if(host&&d.from){accept(d.from,o=>bc.postMessage({to:d.from,o}),d.o)}else if(!host&&d.to===tok)receive(d.o)};if(!host)send(hello)}
 function connect(){if(ep!==epoch||(!host&&mode!=='wait'))return
 if(!window.Peer){note('联网组件未加载，可用同浏览器多窗口或人机热身。');return}
-peer=new Peer(host?'dust7-'+room:undefined,{debug:0})
+peer=new Peer(host?'strike21-'+room:undefined,{debug:0})
 peer.on('error',e=>{if(ep===epoch&&mode!=='play')note(e.type==='unavailable-id'?'房间码冲突，请返回重建':'公网连接失败，请检查房间码或网络后重试。')})
 peer.on('open',()=>{if(ep!==epoch)return
 if(host){note('公网房间就绪 · 复制链接邀请好友，房主需保持页面在前台。');return}
 if(mode!=='wait')return
-conn=peer.connect('dust7-'+room,{reliable:true,serialization:'json'});conn.on('open',()=>conn.send(hello));conn.on('data',receive);conn.on('close',()=>lost())})
+conn=peer.connect('strike21-'+room,{reliable:true,serialization:'json'});conn.on('open',()=>conn.send(hello));conn.on('data',receive);conn.on('close',()=>lost())})
 if(host)peer.on('connection',c=>{c.on('data',o=>accept(c,obj=>{if(c.open)c.send(obj)},o));c.on('close',()=>{for(let [id,v] of links)if(v.key===c)drop(id)})})
 }
 let tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';tag.onload=connect;tag.onerror=()=>{if(mode==='wait'||mode==='room')connect()};document.head.append(tag)
@@ -400,7 +537,7 @@ else{$('setup').hidden=true;$('leave').hidden=false;note('正在进入 '+room+'�
 network()}
 function begin(){if(!host||mode==='play')return
 players=players.filter(p=>!p.ai);for(let i=0;i<2;i++)while(players.filter(p=>p.team===i).length<size)players.push(fresh(players.length+10,'暮鸦 北辰 夜巡 灰狐 海岚 影子 暴风 阿澈 烟尘 刃锋'.split(' ')[players.length],players.length%3,i,true))
-for(let p of players){p.k=p.d=0;spawn(p);delete inputs[p.id]}resetGear();score=[0,0];time=180;mode='play';round++;enter();lock();state()}
+for(let p of players){p.k=p.d=0;spawn(p);delete inputs[p.id]}resetGear();score=[0,0];time=180;if(demolition)nextRound();mode='play';round++;enter();lock();state()}
 function release(){document.exitPointerLock?.();keys={};controls={};ads=false}
 function enter(){net=0;localLife=-1;paused=false;$('menu').hidden=true;note('');syncLife()}
 function syncLife(){let p=myPlayer();if(p&&p.life!==localLife){yaw=p.a;pitch=0;localLife=p.life;controls={}}}
@@ -425,9 +562,16 @@ for(let i=0;i<queue.length;i++){let o=queue[i];if(dist(o,q)<dist(dest,q))dest=o;
 for(let [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=o.x+dx,z=o.z+dz,k=x+','+z;if(!seen.has(k)&&!blockAt(x,z,.46)){seen.add(k);queue.push({x,z,prev:o})}}}
 while(dest.prev&&dest.prev!==start)dest=dest.prev;route=paths[p.id]={x:dest.x,z:dest.z,end:now()+.6}}
 return route}
-function ai(p){let qs=players.filter(q=>q.team!==p.team&&!q.dead).sort((a,b)=>dist(a,p)-dist(b,p)),v=p.blind?null:qs.find(q=>clear(p,q)&&!fogged(p,q)),q=v||qs[0];if(!q)return {}
+function ai(p){if(p.dead)return {};let mission=objectiveAI(p);if(mission)return mission;let qs=players.filter(q=>q.team!==p.team&&!q.dead).sort((a,b)=>dist(a,p)-dist(b,p)),v=p.blind?null:qs.find(q=>clear(p,q)&&!fogged(p,q)),q=v||qs[0];if(!q)return {}
 let o=v?q:nav(p,q),d=dist(p,q);return {a:atan2(o.x-p.x,o.z-p.z)+(v?.058*sin(time*4+p.id):0),p:0,f:v?(d>6?.62:d<2?-.6:0):1,r:v?.41*sin(time*2+p.id):0,fire:!!v&&d<19&&sin(time*3+p.id)>.05}}
 function act(p,u,dt){
+if(demolition&&p.hp<=0)return
+p.bloom=max(0,(p.bloom||0)-dt*.26)
+if(demolition&&interact(p,u,dt))return
+if(demolition&&p.primary!=null&&((u.slot===2&&p.g!==3)||(u.slot===1&&p.g===3))){
+if(p.g===3){p.reserve=p.ammo;equip(p,p.primary);p.ammo=p.saved}else{p.saved=p.ammo;equip(p,3);p.ammo=p.reserve}
+p.cd=.24}
+delete u.slot
 for(let k of ['blind','smoke','light','frag','wall','invalid','shield','flash','hit','hurt','heal','scan','dash','cd','reload','dead'])p[k]=max(0,p[k]-dt)
 if(p.hp<=0){if(!p.dead)spawn(p);return}
 if(Number.isFinite(u.a))p.a=u.a;if(Number.isFinite(u.p))p.p=cap(u.p,-1,1)
@@ -446,21 +590,30 @@ let mag=mags[p.g]
 if(p.loading&&!p.reload){p.loading=false;p.ammo=mag}
 if(!p.reload&&(!p.ammo||u.load&&p.ammo<mag)){p.reload=p.g?1.5:1.1;p.loading=true}
 if(!(u.fire||u.tap)||p.cd||p.reload)return
-p.shield=0;p.ammo--;p.cd=(p.g===2?1.08:p.g?.62:.117)*(p.ai?1.9:1);p.flash=.09
-let best=null,d=40,high=false
+p.shield=0;p.ammo--;p.cd=(p.g===3?.265:p.g===2?1.08:p.g?.62:.117)*(p.ai?1.9:1);p.flash=.09
+let scatter=(p.up?.065:p.walk?.022:.0015)+(p.bloom||0)
+scatter*=(p.duck?.52:1)*(u.ads?.48:1)
+let angle=p.a+(random()-.5)*scatter,aim=p.p+scatter*(random()-.5)+p.bloom*.32
+s=sin(angle);c=cos(angle);p.bloom=min(.071,p.bloom+(p.g?.035:.039))
+let best=null,d=40,high=false,leg=false
 for(let q of players){if(q.team===p.team||q.dead||q.shield)continue
-let x=q.x-p.x,z=q.z-p.z,b=x*s+z*c,y=(eye(p)+b*Math.tan(p.p)-q.up)/(q.duck?.69:1)
-if(b>0&&b<d&&y>.05&&y<1.93&&abs(x*c-z*s)<(y>1.57?.195:.33)+(p.g===1?.054*b:0)&&clear(p,q)){best=q;d=b;high=y>1.57}}
-if(best){let q=best;p.hit=.15;q.hurt=.25;let damage=Math.round((p.g===2?(high?155:87):p.g?max(14,116-10*d):high?74:31)*(p.ai?.63:1)),soak=min(q.armor,damage);q.armor-=soak;q.hp=max(0,q.hp-damage+soak)
-if(!q.hp){feed.unshift({n:p.n,target:q.n,team:p.team,at:time,high});feed.length=min(3,feed.length);q.dead=3;q.d++;p.k++;score[p.team]++}}}
-function input(){return {...controls,duck:!!(keys.ControlLeft||keys.ControlRight||keys.KeyV),a:yaw,p:pitch,f:+!!keys.KeyW-!!keys.KeyS,r:+!!keys.KeyD-!!keys.KeyA}}
+let x=q.x-p.x,z=q.z-p.z,b=x*s+z*c,y=(eye(p)+b*Math.tan(aim)-q.up)/(q.duck?.69:1)
+if(b>0&&b<d&&y>.05&&y<1.93&&abs(x*c-z*s)<(y>1.57?.195:.33)+(p.g===1?.054*b:0)&&clear(p,q)){best=q;d=b;high=y>1.57;leg=y<.7}}
+let reach=.5
+while(reach<d&&!blockAt(p.x+s*reach,p.z+c*reach,0)&&eye(p)+reach*Math.tan(aim)>.03)reach+=.052
+p.shot={id:(p.shot?.id||0)+1,x:p.x,z:p.z,y:eye(p),angle,aim,length:max(.12,min(reach-.13,d)),wall:!best}
+if(best){let q=best;p.hit=.15;q.hurt=.25;let damage=Math.round((p.g===3?(high?65:24):p.g===2?(high?155:87):p.g?max(14,116-10*d):high?74:31)*(p.ai?.63:1)*(leg?.72:1)*(p.g===2?1:max(.68,1-max(0,d-9)*.022))),soak=min(q.armor,damage);q.armor-=soak;q.hp=max(0,q.hp-damage+soak)
+if(!q.hp){feed.unshift({n:p.n,target:q.n,team:p.team,at:time,high});feed.length=min(3,feed.length);q.dead=3;q.d++;p.k++;reward(p,q)}}}
+function input(){return {...controls,use:!!keys.KeyF,ads,duck:!!(keys.ControlLeft||keys.ControlRight||keys.KeyV),a:yaw,p:pitch,f:+!!keys.KeyW-!!keys.KeyS,r:+!!keys.KeyD-!!keys.KeyA}}
 function tick(dt){
 syncLife();yaw+=(+!!keys.ArrowRight-!!keys.ArrowLeft)*dt*2
 if(!host)return
-time-=dt;simulate(dt);walls=walls.filter(b=>(b.ttl-=dt)>0);for(let k of kits)k.cd=max(0,k.cd-dt);for(let p of players){let u=p.ai?ai(p):p.id?(now()-inputs[p.id]?.stamp<.45?inputs[p.id]:{}):input();act(p,u,dt);if(max(...score)>=15)break}
-if(time<=0||max(...score)>=15){mode='end';paused=false;release();lobby();state()}}
+time-=dt;if(demolition&&stageTick(dt))return;simulate(dt);walls=walls.filter(b=>(b.ttl-=dt)>0);for(let k of kits)k.cd=max(0,k.cd-dt);for(let p of players){let u=p.ai?ai(p):p.id?(now()-inputs[p.id]?.stamp<.45?inputs[p.id]:{}):input();act(p,u,dt);if(op.stage==="result"||max(...score)>=15)break}
+if(demolition){adjudicate();return}if(time<=0||max(...score)>=15){mode='end';paused=false;release();lobby();state()}}
 function pause(){if(mode!=='play'||paused)return;paused=true;release();$('menu').hidden=false;$('title').textContent='比赛进行中';$('room').hidden=false;$('leave').hidden=false;$('teams').hidden=true;$('roomno').textContent='比赛计时继续，房主退出将结束联机。';$('start').disabled=false;$('start').textContent='继续比赛';$('invite').hidden=$('switcher').hidden=true}
-onkeydown=e=>{if(mode!=='play'||paused)return;if(e.code==='Escape')return pause();if(e.code==='Tab'||e.code==='Space')e.preventDefault();keys[e.code]=true;let k={Space:'jump',KeyZ:'smoke',KeyX:'light',KeyG:'frag',KeyC:'wall',KeyE:'heal',KeyQ:'scan',KeyR:'load',ShiftLeft:'dash',ShiftRight:'dash'}[e.code];if(k)controls[k]=true}
+onkeydown=e=>{if(mode!=='play'||paused)return;if(demolition&&!e.repeat){if(e.code==='KeyB')shop=!shop;if(op.stage!=='buy'&&/^Digit[12]$/.test(e.code))controls.slot=+e.code.slice(-1);if(op.stage==='buy'&&/^Digit[1-5]$/.test(e.code))controls.order=+e.code.slice(-1)-1
+if(e.code==='ArrowLeft')watch--;if(e.code==='ArrowRight')watch++}
+if(e.code==='Escape')return pause();if(e.code==='Tab'||e.code==='Space')e.preventDefault();keys[e.code]=true;let k={Space:'jump',KeyZ:'smoke',KeyX:'light',KeyG:'frag',KeyC:'wall',KeyE:'heal',KeyQ:'scan',KeyR:'load',ShiftLeft:'dash',ShiftRight:'dash'}[e.code];if(k)controls[k]=true}
 onkeyup=e=>{keys[e.code]=false}
 onblur=()=>{keys={};controls={};ads=false}
 document.onpointerlockchange=()=>{if(!document.pointerLockElement&&mode==='play')pause()}
@@ -469,13 +622,13 @@ canvas.oncontextmenu=e=>e.preventDefault()
 canvas.onmousedown=e=>{if(mode!=='play')return;if(!document.pointerLockElement)lock();if(e.button===0){controls.fire=true;controls.tap=true}if(e.button===2)ads=true}
 onmouseup=e=>{if(!e.button)controls.fire=false;else ads=false}
 let scale,previousFlash=0
-function label(s,x,y,size=16,c='white',al='center'){g.font='bold '+size+'px system-ui';g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y)}
+function label(s,x,y,size=16,c='white',al='center'){g.font='bold '+size+'px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';g.fillStyle=c;g.textAlign=al;g.fillText(s,x,y)}
 function panel(x,y,w,h,c='#091a32da'){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,10);g.fill()}
 function ui(p,t){
 let l=scale=min(W/1120,H/650),w=W/l,h=H/l,u=w/2,v=h/2
 g.save();g.scale(l,l)
 if(p.hurt){let gr=g.createRadialGradient(u,v,h*.23,u,v,w*.57);gr.addColorStop(0,'#ff382100');gr.addColorStop(1,'#ff3821a0');panel(0,0,w,h,gr)}
-feed.forEach((k,i)=>{if(k.at-time<4){panel(w-280,22+i*34,257,30);label(k.n+'  '+(k.high?'✦':'›')+'  '+k.target,w-152,43+i*34,14,colors[k.team])}})
+feed.forEach((k,i)=>{if(k.at-time>=0&&k.at-time<4){panel(w-280,22+i*34,257,30);label(k.n+'  '+(k.high?'✦':'›')+'  '+k.target,w-152,43+i*34,14,colors[k.team])}})
 panel(u-146,20,292,65);label(score[0],u-100,64,34,colors[0]);label(score[1],u+100,64,34,colors[1]);label(Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0'),u,59,25)
 panel(20,20,166,210);for(let b of blocks.concat(walls))panel(103+(b.x-b.w/2)*6,125-(b.z+b.d/2)*6,b.w*6,b.d*6,'#546980')
 for(let k of kits)if(!k.cd)panel(99+6*k.x,121-6*k.z,8,8,"#6bff97");for(let q of players){if(q.dead)continue;let friend=p.team===q.team,d=dist(p,q),visible=clear(p,q)&&!fogged(p,q)
@@ -491,11 +644,15 @@ panel(w-227,h-192,205,90)
 panel(22,h-92,205,68);label(names[p.team]+'   '+p.hp,43,h-52,25,colors[p.team],'left');panel(43,h-43,1.6*p.hp,6,colors[p.team])
 panel(w-227,h-92,205,68);label(guns[p.g],w-125,h-72,12,colors[p.team]);label(p.reload?'换弹中':p.ammo+' / '+(mags[p.g]),w-125,h-42,24)
 ;[['Q 扫描',p.scan],['E 回血',p.heal],['⇧ 冲刺',p.dash],['C 掩体',p.wall]].forEach(([n,s],i)=>{let x=u+(i-1.5)*121;panel(x-56,h-79,112,53);label(n+(s?' '+Math.ceil(s):''),x,h-46,16,s?'#acc2cf':'#c9ff62')})
-g.save();g.translate(u,v);if(p.hit)g.rotate(.785);for(let i=0;i<4;i++){g.rotate(PI/2);panel(5,-2,11,4,'#0f243a');panel(6,-1,10,2,p.hit?'#ff6e51':'white')}g.restore()
+g.save();g.translate(u,v);if(p.hit)g.rotate(.785);for(let i=0;i<4;i++){g.rotate(PI/2);panel(5+(p.bloom||0)*120,-2,11,4,'#0f243a');panel(6+(p.bloom||0)*120,-1,10,2,p.hit?'#ff6e51':'white')}g.restore()
 if(p.flash&&!previousFlash)sound(p.g?170:280,35);previousFlash=p.flash
 if(p.armor)label('盾 '+p.armor,190,h-53,17,'#73ffdf')
-if(p.g===2&&ads){g.beginPath();g.rect(0,0,w,h);g.arc(u,v,.44*h,0,PI*2);g.fillStyle='#020916b5';g.fill('evenodd')}
-let msg=p.invalid?'前方空间不足':p.dead?'复活倒计时 '+Math.ceil(p.dead):!document.pointerLockElement?'点击锁定鼠标或按住拖动':p.shield?'出生保护':p.scan>8?'扫描中':''
+if(p.g===2&&ads&&!p.dead){g.beginPath();g.rect(0,0,w,h);g.arc(u,v,.44*h,0,PI*2);g.fillStyle='#020916b5';g.fill('evenodd')}
+if(demolition){
+for(let z of zones){let dx=z.x-p.x,dz=z.z-p.z,f=dx*sin(yaw)+dz*cos(yaw)
+if(f>1.65&&op.stage!=='buy'){let sx=cap(u+v*fov*(dx*cos(yaw)-dz*sin(yaw))/f,55,w-55);panel(sx-37,139,74,28);label(z.n+'  '+Math.round(dist(z,p))+'m',sx,158,14,'#ffe394')}}
+overlay(p,t,w,h)}
+let msg=demolition&&(op.stage==='buy'||op.stage==='result'||myPlayer().dead)?'':p.invalid?'前方空间不足':p.dead?'复活倒计时 '+Math.ceil(p.dead):!document.pointerLockElement?'点击锁定鼠标或按住拖动':p.shield?'出生保护':p.scan>8?'扫描中':''
 if(msg){panel(u-126,v+73,252,44);label(msg,u,v+101)}
 if(keys.Tab){panel(u-240,v-217,480,442);label('团队战绩　　　　 击破　 /　 阵亡',u,v-172,20);players.slice().sort((a,b)=>a.team-b.team||b.k-a.k).forEach((q,i)=>{label(q.n+(q.ai?'  BOT':''),u-190,v-130+i*35,18,colors[q.team],'left');label(q.k+'    /    '+q.d,u+112,v-130+i*35,18)})}
 g.restore()}
@@ -506,19 +663,25 @@ let a=.83+sin(t*.45)*.15
 render(level,-2,1.24,-14,0,-.075,1.74)
 bot({team:1,x:.41,z:-10.57,a:PI+.52,id:1,g:(gun+1)%3},t);bot({team:0,x:-1.27,z:-11.70,a:PI+a,id:2,g:gun},t)
 upload(live);render(live,-2,1.24,-14,0,-.075,1.74);return}
-let p=myPlayer();if(!p)return;fov=ads?(p.g===2?3.88:1.95):1.28
-props(t);for(let q of players)if(q!==p&&!q.dead){
+let p=viewer();if(!p)return;ambience(p,t)
+let own=p===myPlayer(),ox=yaw,oy=pitch
+if(!own){yaw=p.a;pitch=p.p}else pitch+=kick
+kick*=.74
+fov=ads?(p.g===2?3.88:1.95):1.28
+trails(t);if(demolition)deviceDraw(t);props(t);for(let q of players)if(q!==p&&!q.dead){
 let x=q.x-p.x,z=q.z-p.z,b=x*sin(yaw)+z*cos(yaw)
 if(b>-.8&&abs(x*cos(yaw)-z*sin(yaw))<max(0,b)*W/(H*fov)+1.4)bot(q,t)}
 upload(live);for(let b of [level,live])render(b,p.x,eye(p),p.z,yaw,pitch,fov)
 if(!p.dead){
-gl?.clear(gl.DEPTH_BUFFER_BIT);let bob=p.walk?.012*sin(t*13):0
-origin=[ads?0:.257,(ads?-.17:-.257)+bob+(p.flash?.018:0)-(p.reload?.25:0),.776-(p.flash?.049:0),ads?0:-.196]
+gl?.clear(gl.DEPTH_BUFFER_BIT);let bob=p.walk?.009*sin(t*13):0
+origin=[ads?0:.257,(ads?-.17:-.257)+bob+(p.flash?.018:0)-(p.reload?.25:0),.776-(p.flash?.049:0),(ads?0:-.196)+.51*sin(PI*min(1,p.reload/(p.g?1.5:1.1)))]
 rifle(p.team?peach:cyan,p.g,true)
-if(p.flash)shape(0,.02,p.g===2?.91:p.g?.63:.77,.129,.127,.31,0xffdc78,.055)
+if(p.flash)shape(0,.02,p.g===3?.22:p.g===2?.91:p.g?.63:.77,.129,.127,.31,0xffdc78,.055)
+origin=[0,0,0,0];shells=shells.filter(a=>t-a<.46)
+for(let t0 of shells){let a=t-t0;tilt(.31+a*1.9,-.21+1.42*a-5.8*a*a,.81,.022,.056,.022,0xf4bf5f,0,21*a,13*a)}
 upload(weaponBuffer);render(weaponBuffer,0,0,0,0,0,1.33)}
 if(fogged(p,p)){g.fillStyle='#8290a1';g.fillRect(0,0,W,H)}
-ui(p,t)
+ui(p,t);yaw=ox;pitch=oy
 if(p.blind){g.fillStyle='rgba(255,251,238,'+min(1,p.blind*1.7)+')';g.fillRect(0,0,W,H)}}
 let lastDraw=-1;function loop(ms){
 let t=ms/1000,dt=min(.13,t-last);last=t
@@ -526,8 +689,8 @@ if(mode==='play'){while(dt>.035&&mode==='play'){tick(.035);dt-=.035}if(mode==='p
 if(t>=net){net=t+(mode==='play'?.04:.5)
 if(host){for(let [id,v] of links)if(t-v.t>12)drop(id);if(links.size)state()}
 else if(['room','play','end'].includes(mode)){if(t-received>12)lost();else send(mode==='play'?{type:'input',...input()}:{type:'ping'})}
-if(mode==='play'){for(let k of ['smoke','light','frag','jump','wall','heal','scan','load','dash','tap'])controls[k]=false}}
+if(mode==='play'){delete controls.slot;if(!host)delete controls.order;for(let k of ['smoke','light','frag','jump','wall','heal','scan','load','dash','tap'])controls[k]=false}}
 if(mode==='play'||t-lastDraw>(gl?.041:.09)){draw(t);lastDraw=t}requestAnimationFrame(loop)}
-if(gl)initGL();else{level={};live={};weaponBuffer={};arena();upload(level);software();onresize=()=>{resize();software()}}
+if(gl)initGL();else{level={};live={};weaponBuffer={};arena();scenery();upload(level);software();onresize=()=>{resize();software()}}
 requestAnimationFrame(loop)
 </script></html>
