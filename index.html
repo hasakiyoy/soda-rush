@@ -11,14 +11,14 @@ button,input,a,.row>div,#teams div{border-radius:2px}main{width:min(428px,88vw)}
 #deck .side{width:23%;display:grid;gap:6px;position:absolute;left:4vw;top:5%;max-height:90%;overflow:auto}#deck .side button{text-align:left}#deck .stats{position:absolute;right:5vw;top:6%;text-align:right}#deck .foot{position:absolute;z-index:2;bottom:5%;left:5vw;right:5vw;display:flex;gap:10px;align-items:stretch}
 #deck .skin{flex:1;min-width:0;position:relative;display:grid;gap:5px;background:linear-gradient(150deg,var(--tone),#071628);border-color:#8aa3b961;text-align:left}#deck .skin.selected{box-shadow:inset 0 -3px var(--mint);border-color:var(--mint)}#deck svg{width:100%;height:7vh}#deck .group{position:relative;z-index:2;display:flex;gap:5px;flex-wrap:wrap;margin-top:12px;max-width:85vw}
 #deck .box{background:#0a1c2fef;padding:24px;border-top:2px solid var(--mint);max-height:84vh;overflow:auto;width:min(460px,90vw);pointer-events:auto}#deck .box button{margin-bottom:6px}#deck .box p{margin:7px 0;font-size:14px}#deck input,#deck select{width:100%;margin:6px 0 16px;background:#153147;color:white;accent-color:#67ffe3}#deck .action{background:#f84f61;border:none;color:white;font-weight:900;padding:14px 34px}
-#deck .agents{display:grid;gap:6px;grid-template-columns:repeat(4,1fr);margin:13px 0}#deck .agents button{padding:10px 2px;border-top:3px solid var(--tone)}#deck .info{position:absolute;right:6%;bottom:8%;color:white;border-right:3px solid #64ffe6;padding:0 18px;text-align:right;text-shadow:0 2px 6px #091624}
+#deck .poseRow{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}#deck .poseRow button{padding:8px 10px;font-size:13px}#deck .agents{display:grid;gap:6px;grid-template-columns:repeat(4,1fr);margin:13px 0}#deck .agents button{padding:10px 2px;border-top:3px solid var(--tone)}#deck .info{position:absolute;right:6%;bottom:8%;color:white;border-right:3px solid #64ffe6;padding:0 18px;text-align:right;text-shadow:0 2px 6px #091624}
 #deck .gunTitle{pointer-events:none}#deck .drag{pointer-events:auto;cursor:grab;position:absolute;inset:22% 4% 26% 4%;touch-action:none}#deck .drag:active{cursor:grabbing}#deck .tip{position:absolute;bottom:24%;width:90%;text-align:center;color:#b3d3e0;font-size:12px;letter-spacing:2px}
 #deck .box td{padding:6px}#deck .box table{width:100%;text-align:left;font-size:14px}#deck .box tr:nth-child(odd){background:#ffffff0b}
 @media(max-height:680px){#menu main{zoom:.69}#deck .box{zoom:.8}#deck button{font-size:12px;padding:6px 10px}#deck .foot{bottom:2%}#deck .tip{display:none}}
 @media(max-width:850px){#bar{gap:3px;padding:0 2%}#bar button{font-size:13px}#bar span,#deck .info{display:none}#deck .box{width:51%;padding:12px}#deck .stats{font-size:12px}#deck .foot{gap:4px}}
 </style>
 <canvas id="game"></canvas><canvas id="hud"></canvas>
-<nav id="bar" hidden><strong>SR / 24</strong><button id="nav0">大厅</button><button id="nav1">特工</button><button id="nav2">武器库</button><button id="nav3">训练场</button><button id="nav4">战绩</button><button id="nav5">设置</button><span>02.04.1　/　AFTERGLOW</span></nav><div id="deck" hidden></div><section id="menu"><main><b>◆　SODA RUSH　 /　 AFTERGLOW 2.4.1</b><h1 id="title">汽水<em>突袭</em></h1>
+<nav id="bar" hidden><strong>SR / 25</strong><button id="nav0">大厅</button><button id="nav1">特工</button><button id="nav2">武器库</button><button id="nav3">训练场</button><button id="nav4">战绩</button><button id="nav5">设置</button><span>02.05　/　KINETIC</span></nav><div id="deck" hidden></div><section id="menu"><main><b>◆　SODA RUSH　 /　 KINETIC 2.5</b><h1 id="title">汽水<em>突袭</em></h1>
 <div id="setup"><button id="resume" hidden style="width:100%;color:#7cebdd;margin:5px 0"></button><div id="public" hidden><button id="listing" style="width:100%">查看公开房间</button><div id="rows" style="max-height:140px;overflow:auto"></div></div><div class="row"><button id="dem" class="selected">经典爆破</button><button id="dm">团队竞技</button></div><div class="row"><button class="selected" id="dust">沙漠灰</button><button id="port">雾港行动</button><button id="rail">夜行车站</button></div><div class="row"><button id="big" class="selected">5 VS 5</button><button id="small">3 VS 3</button></div>
 <div class="row"><input id="nick" maxlength="10" placeholder="你的昵称" aria-label="昵称"><button id="gun" style="display:none">突击 · 岚影 ⇄</button></div>
 <button class="hot" id="quick">快速匹配　↗</button><div class="row"><button id="create">创建好友房</button><button id="practice">人机热身</button></div>
@@ -55,6 +55,7 @@ $('gun').style.display='none';for(let j=0;j<6;j++)$('nav'+j).onclick=()=>navigat
 $('deck').onclick=e=>{let b=e.target.closest('button');if(!b)return
 let [type,i]=b.value.split(':');let n=+i
 if(type==='a'){choice=n;rotation=0}
+if(type==='pose'){pose25=n}
 if(type==='s')skin=n
 if(type==='g'){browse=n;rotation=0}
 if(type==='c'){cat=i;browse=arsenal.findIndex(v=>v[1]===cat)}
@@ -66,7 +67,7 @@ $('deck').oninput=e=>{let k=e.target.id,v=e.target.value;if(k==='fov23')lookFov=
 $('deck').onpointerdown=e=>{if(!e.target.classList.contains('drag'))return;e.target.setPointerCapture(e.pointerId);let prev=e.clientX;e.target.onpointermove=a=>{if(a.buttons){rotation+=(a.clientX-prev)*.012;prev=a.clientX}}}
 $('deck').onwheel=e=>{if(e.target.classList.contains('drag'))zoom=cap(zoom-e.deltaY*.001,.65,1.4)}
 }
-function navigate(j){page=j;rotation=0;zoom=1;if(j===2){browse=gun;cat=arsenal[gun][1]}paintDeck()}
+function navigate(j){pose25=0;page=j;rotation=0;zoom=1;if(j===2){browse=gun;cat=arsenal[gun][1]}paintDeck()}
 function paintDeck(){
 if(dedicated)return
 let active=mode==='home',d=$('deck')
@@ -76,7 +77,7 @@ $('menu').hidden=!!page
 for(let j=0;j<6;j++)$('nav'+j).className=page===j?'selected':''
 let r=roster[choice],w=arsenal[browse],btn=(id,name,sel=false,style='')=>'<button value="'+id+'" style="'+style+'" class="'+(id.startsWith('s:')?'skin ':id==='equip:'?'action ':'')+(sel?'selected':'')+'">'+name+'</button>',title='<i>FIELD MANUAL　 /　 0'+page+'</i>'
 let html='<div class="info"><i>LOADOUT　 /　 '+(choice+1)+'</i><h2>'+r[0]+'</h2>'+r[1]+'　 ·　'+arsenal[gun][0]+'　 /　'+palettes[skin][0]+'</div>'
-if(page===1)html='<div class="drag" style="left:46%;top:0;bottom:0"></div><div class="box">'+title+'<h2>'+r[0]+'　<small>'+r[1]+'</small></h2><div class="agents">'+roster.map((a,j)=>btn('a:'+j,a[0],choice===j,'--tone:'+hex(a[2]))).join('')+'</div>'+r.slice(3,7).map((v,j)=>'<p><b>'+'CQEX'[j]+'</b>　'+v+'　 ·　'+r[7].split(' / ')[j]+'</p>').join('')+'<p>同队特工不重复，冲突时自动补选。<br>拖动旋转，滚轮缩放。</p><button class="action" value="home:">确认出战</button></div>'
+if(page===1)html='<div class="drag" style="left:46%;top:0;bottom:0"></div><div class="box">'+title+'<h2>'+r[0]+'　<small>'+r[1]+'</small></h2><div class="agents">'+roster.map((a,j)=>btn('a:'+j,a[0],choice===j,'--tone:'+hex(a[2]))).join('')+'</div>'+r.slice(3,7).map((v,j)=>'<p><b>'+'CQEX'[j]+'</b>　'+v+'　 ·　'+r[7].split(' / ')[j]+'</p>').join('')+'<p>同队重复时自动补选 · 拖动旋转，滚轮缩放</p><div class="poseRow">'+poses25.map((s,i)=>btn('pose:'+i,s,pose25===i)).join('')+'</div><button class="action" value="home:">确认出战</button></div>'
 if(page===2)html='<div class="gunTitle">'+title+'<h2>'+palettes[skin][0]+'　'+w[0]+'</h2></div><div class="group">'+[...new Set(arsenal.map(q=>q[1]))].map(a=>btn('c:'+a,a,a===cat)).join('')+'</div><div class="group">'+arsenal.map((q,j)=>q[1]===cat?btn('g:'+j,q[0],browse===j):'').join('')+'</div><div class="stats"><i>BASE DMG　/　MAG</i><h2>'+w[3]+(kind(browse)===1?'×10':'')+'　/　'+(browse===15?'—':w[2])+'</h2>局内价格　¥ '+w[4]+'</div><div class="drag" style="top:30%"></div><div class="tip">拖动检视　 /　滚轮缩放　 /　涂装仅改变外观</div><div class="foot">'+palettes.map((q,j)=>btn('s:'+j,'<svg viewBox="0 0 200 56"><path fill="'+hex(q[2])+'" d="M4 20H51L60 13H96V8H112V14H142V19L193 15V43H173L144 29H134L141 46H129L119 30H107L100 51H83L88 30H54L46 26H4Z"/><path fill="#102233" d="M53 18h86v4H53zM68 25h37v2H68z"/></svg>'+q[0],skin===j,'--tone:'+hex(q[1]))).join('')+'<button class="action" value="equip:">'+(browse===15?'装备涂装':'装备出战')+'</button></div>'
 if(page===3)html='<div class="box">'+title+'<h2>训练靶场</h2><p>极速反应 30 秒，其余模式 60 秒 · 弹药无限<br>当前装备　'+arsenal[gun][0]+'　/　'+r[0]+'</p>'+['极速反应','固定靶','移动靶','随机靶','爆头训练','投掷练习','技能测试','残局 1V3'].map(z=>btn('practice:'+z,z)).join(' ')+'<p>滚轮或 1 / 2 / 3 切换主武器、手枪、匕首。<br>按 T 检视装备，按鼠标中键标点。</p></div>'
 if(page===4)html='<div class="box">'+title+'<h2>近期战绩</h2><p>本机最近 10 场　 /　击破 · 阵亡 · 助攻</p><table>'+roundStats.map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>').join('')+'</table>'+(roundStats.length?'':'完成一场比赛后在这里查看成绩。')+'</div>'
@@ -115,7 +116,8 @@ tendon(steel,a,b,.023,.018);tendon(ink,b,v,.019,.016);tendon(0x263349,v,d,.017,.
 tendon(ink,[.043,-.011,-.031],[.107,-.022,.045],.031,.024)
 tendon(steel,[.104,-.021,.032],[.122,-.048,.095],.022,.016)
 plate(c,[-.033,.062,.004],[.035,.062,.023],[.005,.062,-.027],.6,1,1.2)}
-function gunMesh(id,color,first=false){
+function gunMesh(id,color,first=false,take=0){let old=surf25;surf25=2;gun25(id,color,first,take);surf25=old}
+function gun25(id,color,first,take){
 let [_,body,c]=palettes[color]||palettes[0],w=kind(id),start=verts.length
 if(w===4)return blade(c,first)
 if(low){let len=w===3?.163:w===2?.91:.69;skinLoft(body,[[0,0,-.26,.034,.061],[0,.01,.08,.058,.071],[0,.015,len*.66,.037,.044],[0,.015,len,.022],[0,.015,len,0]],7,2);shape(0,.09,0,.071,.068,.13,steel);if(w!==3)tilt(0,-.114,.073,.074,.183,.11,ink,0,-.28);return}
@@ -129,8 +131,12 @@ pipe(ink,0,.024,d-.08,d+.135,.023)
 pipe(steel,0,.024,d+.059,d+.179,.042,.038)
 for(let i=0;i<4;i++)pipe(i===2?c:ink,0,.024,d+.065+i*.023,d+.072+i*.023,.043)
 if(w===1)pipe(ink,0,-.026,.21,d+.02,.039)
+let magStart=verts.length
 if(id===14)pipe(steel,0,-.157,-.031,.144,.106)
 else skinLoft(ink,[[0,-.253,.106,0],[0,-.248,.103,.043,.071],[0,-.218,.091,.046,.067],[0,-.129,.051,.043,.061],[0,-.04,.047,.042,.059]],8)
+if(take>0){
+let off=.24*take
+for(let j=magStart;j<verts.length;j+=6)verts[j+1]-=off}
 for(let s of [-1,1]){
 plate(c,[s*.052,.049,.14],[s*.045,.054,d-.104],[s*.052,.034,.187],1.2,.45,1)
 for(let i=0;i<6;i++)tendon(ink,[s*.052,.019,.158+i*.037],[s*.052,.042,.167+i*.037],.008,.006,5)}
@@ -154,14 +160,27 @@ quad(point(.049*cos(a),.101+.069*sin(a),-.133),point(.049*cos(b),.101+.069*sin(b
 shape(0,.099,-.116,.114,.025,.074,ink,.009);shape(0,.106,-.156,.054,.004,.006,c)
 shape(0,.126,-.106,.006,.006,.009,0xff755d)}
 }
+for(let sign of [-1,1]){
+let X=sign*.06
+plate(0x899bb0,[X,.029,-.146],[X*.9,.071,-.088],[X,.031,.029],1.05,.68,.46)
+plate(0xa0b6be,[X,.027,.046],[X*.83,.051,.11],[X,.024,.1],1.02,.84,.39)
+for(let i=0;i<2;i++)oval(0x0d1726,X,.022,-.081+.149*i,.006,.009,.01,6)}
+if(!pistol){
+pipe(steel,0,.012,-.395,-.344,.046,.041)
+pipe(c,0,.012,-.399,-.394,.035)
+for(let j=0;j<5;j++)pipe(j===1?c:ink,0,.013,-.306+j*.018,-.294+j*.018,.039)
+for(let i=0;i<5;i++)shape(0,.095,.055+i*.038,.039,.007,.01,i===2?c:trim)}
 if(first){
+surf25=1
 tendon(ink,[.097,-.37,-.354],[.026,-.115,-.141],.096,.074)
 oval(steel,.039,-.122,-.145,.079,.091,.092)
-if(!pistol){
+if(!pistol&&take<.05){
 tendon(0x35466b,[-.181,-.328,-.041],[-.084,-.073,.214],.083,.062,12)
 tendon(ink,[-.128,-.188,.094],[-.086,-.086,.199],.082,.069,12)
 tendon(c,[-.103,-.132,.155],[-.096,-.116,.168],.077,.075)
 oval(ink,-.034,-.043,.234,.081,.067,.092)
+for(let k=0;k<4;k++)tendon(0x53657a,[-.118-k*.01,-.112-k*.022,.161-k*.021],[-.162-k*.009,-.099-k*.025,.194-k*.027],.008,.008,5)
+oval(0x152535,-.166,-.151,.135,.034,.047,.041);oval(c,-.186,-.134,.129,.024,.021,.028)
 for(let i=0;i<4;i++)tendon(steel,[-.069,-.068,.189+i*.032],[-.038,.018,.194+i*.032],.018,.014)
 tendon(0x586481,[-.094,-.065,.165],[-.071,.023,.24],.029,.021)}}
 let factor=[1,.93,1.1,.99,1.23,.92,.74,.82,.7,1.09,1.15,.94,1,.89,1.19,1][id]
@@ -188,7 +207,7 @@ for(let i=0;i<n;i++){
 let a=2*PI*i/n,l=sin(a),r=cos(a),dx=axis===0?0:l,dy=axis===1?0:axis===0?l:r,dz=axis===2?0:r
 let q=point(x+dx*w,y+dy*(axis===0?w:d),z+dz*d)
 let light=(-.57*(dx*ca+dz*sa)+.47*(dz*ca-dx*sa)+.76*dy)+(axis===1?slope*.7:0)
-let k=(.77+.32*light+.12*max(0,light)**3)*tone
+let k=(.78+.32*light+.1*max(0,light)**3+(surf25===2?.38*max(0,1-abs(light-.65)*3)**3:0))*tone
 ring.push([q,k])}
 if(last)for(let i=0;i<n;i++){
 let h=(i+1)%n,b=last[i],e=last[h],f=ring[h],g=ring[i],flat=(b[1]+e[1]+f[1]+g[1])*.25
@@ -225,7 +244,16 @@ tendon(hair,[s*.013,1.714,.15],[s*.086,1.738,.115],.006,.011,6)}
 if(id===2||id===7||id===4){
 skinLoft(steel,[[0,1.71,-.018,.133,.147],[0,1.78,-.01,.135,.173],[0,1.85,-.017,.103,.133],[0,1.89,-.026,0]],14)
 skinLoft(0x162339,[[0,1.666,.049,.104,.113],[0,1.709,.05,.127,.128],[0,1.757,.037,.128,.139]],16)
-for(let s of [-1,1])tendon(c,[0,1.69,.18],[s*.116,1.728,.101],.005,.013)
+for(let s of [-1,1]){
+let left=[0,1.693,.19],mid=[s*.076,1.71,.169],right=[s*.129,1.731,.094]
+tendon(c,left,mid,.011,.016);tendon(c,mid,right,.017,.009)
+tendon(0xe9faff,[s*.013,1.696,.193],[s*.068,1.71,.176],.003,.005,6)
+tendon(0x627491,[s*.016,1.755,.179],[s*.122,1.772,.061],.014,.021)
+oval(steel,s*.122,1.688,.016,.031,.067,.061)
+oval(c,s*.145,1.69,.016,.013,.032,.034)}
+if(id===4){oval(ink,-.077,1.716,.168,.042,.045,.031);oval(gold,-.077,1.716,.193,.03,.029,.011)}
+if(id===7)skinLoft(0x545d66,[[0,1.774,-.01,.153,.16],[0,1.836,-.023,.145,.15],[0,1.9,-.03,.099,.114],[0,1.91,-.037,0]],12)
+if(id===2)skinLoft(0x523f81,[[0,1.529,-.092,.183,.12],[0,1.757,-.076,.167,.122],[0,1.857,-.043,.142,.144],[0,1.945,-.079,.038,.032],[0,1.951,-.089,0]],12)
 }else{
 skinLoft(hair,[[0,1.62,-.071,.081,.067],[0,1.714,-.033,.121,.117],[0,1.786,.002,.128,.135],[0,1.86,-.006,.092,.092],[0,1.886,-.03,0]],14)
 for(let i=-4;i<=4;i++){
@@ -233,6 +261,56 @@ let x=i*.025,y=1.745+.037*sin(i*2+id)-.024*abs(i)/4,z=.149-.004*i*i
 skinLoft(hair,[[x-.029,y,z,0],[x-.013,y+.048,z-.014,.028,.025,.83],[x,1.83-.004*i*i,.068,.039,.063],[x+.042,1.868-.003*i*i,-.023,.038,.064,1.15],[x+.091,1.937-.005*i*i,-.13,0]],7,1,.89)}
 if(id%2)skinLoft(hair,[[.12,1.334,-.338,0],[.09,1.517,-.257,.063],[.031,1.75,-.185,.086],[0,1.857,-.137,.049],[0,1.87,-.136,0]],10)}
 }
+let pose25=0
+const poses25=['待机','奔跑','蹲守','换弹','射击']
+const along25=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),unit25=a=>{let n=hypot(...a)||1;return a.map(x=>x/n)},dot25=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+// Two-link IK with a pole vector, placing the elbow or knee in its bend plane.
+function hinge25(a,b,pole,l,r){
+let d=b.map((v,i)=>v-a[i]),n=max(.00001,hypot(...d)),v=unit25(d),q=dot25(pole,v),p=unit25(pole.map((x,i)=>x-v[i]*q)),k=cap((l*l-r*r+n*n)/(2*n),0,l),h=Math.sqrt(max(0,l*l-k*k))
+return a.map((x,i)=>x+k*v[i]+h*p[i])}
+function sleeve25(a,b,c,profile){
+let v=unit25(b.map((x,i)=>x-a[i])),x=unit25(abs(v[1])>.91?[v[1],-v[0],0]:[v[2],0,-v[0]]),z=[v[1]*x[2]-v[2]*x[1],v[2]*x[0]-v[0]*x[2],v[0]*x[1]-v[1]*x[0]],last,N=low?5:10
+for(let [u,r,lit=1] of profile){
+let m=along25(a,b,u),ring=[]
+for(let j=0;j<N;j++){
+let h=2*PI*j/N,cs=cos(h),sn=sin(h),dx=x[0]*cs+z[0]*sn,dy=x[1]*cs+z[1]*sn,dz=x[2]*cs+z[2]*sn
+ring.push([point(m[0]+r*dx,m[1]+r*dy,m[2]+r*dz),lit*(.86+.25*dy-.16*dx+.18*dz+.17*abs(dx)**6)])}
+if(last)for(let i=0;i<N;i++){let j=(i+1)%N;for(let q of [last[i],last[j],ring[i],ring[i],last[j],ring[j]])vertex(q[0],c,q[1])}
+last=ring}}
+function legs25(s,hip,bend,phase,run,air,cloth,c){
+let swing=s*sin(phase),raise=max(0,s*cos(phase)),x=s*(.16+.13*bend),z=s*.105+run*(swing*.305-s*.095)-air*.16
+let lift=run*.162*raise+air*(s>0?.17:.034)
+let foot=[x,.112+lift,z],joint=hinge25(hip,foot,[s*.34,0,1],.411,.41)
+skinLoft(ink,[[x,.012+lift,z+.062,.079,.161],[x,.046+lift,z+.066,.082,.17],[x,.095+lift,z+.051,.077,.134],[x,.164+lift,z,.069,.081]],10)
+skinLoft(0x0d1623,[[x,.009+lift,z+.066,.081,.169],[x,.041+lift,z+.066,.085,.175]],10)
+let tight=low?[[0,.092],[.36,.106],[1,.075]]:[[0,.1],[.24,.115],[.43,.107],[.58,.101],[.76,.082],[.81,.095,.85],[.87,.082,.7],[1,.074]]
+sleeve25(hip,joint,cloth,tight)
+sleeve25(joint,foot,steel,[[0,.072],[.26,.084],[.58,.069],[.88,.055],[1,.061]])
+sleeve25(joint,foot,ink,[[.61,.073],[.7,.078],[1,.075]])
+let [kx,ky,kz]=joint
+oval(ink,kx,ky,kz+.021,.086,.099,.097)
+plate(0x617990,[kx-.065,ky+.058,kz+.089],[kx+.066,ky+.056,kz+.089],[kx,ky-.07,kz+.112],1.2,.96,.42)
+if(!low){
+sleeve25(hip,joint,ink,[[.39,.112],[.5,.111]])
+sleeve25(joint,foot,c,[[.655,.079],[.679,.079]])
+let p=along25(hip,joint,.38);oval(0x233046,p[0]+s*.097,p[1],p[2],.038,.101,.065)
+for(let i=0;i<3;i++)tendon(steel,[x-.051,.087+lift+i*.021,z+.095-i*.011],[x+.048,.091+lift+i*.021,z+.093-i*.011],.006,.007,5)}}
+function arm25(s,hand,cloth,c,team,agent){
+let shoulder=[s*.201,1.395,.028],elbow=hinge25(shoulder,hand,[s*.65,-1,-.39],.319,.339)
+sleeve25(shoulder,elbow,cloth,[[0,.084],[.27,.1],[.57,.086],[.75,.082],[.87,.074],[1,.071]])
+oval(ink,...elbow,.079,.072,.081)
+sleeve25(elbow,hand,ink,[[0,.072],[.33,.078],[.86,.05],[1,.061]])
+sleeve25(elbow,hand,steel,[[.14,.082],[.31,.087],[.68,.065],[.73,.052]])
+sleeve25(elbow,hand,c,[[.61,.072],[.65,.069]])
+let sz=agent===7?1.21:1
+skinLoft(team,[[s*.247,1.291,.017,.065*sz,.077],[s*.245,1.355,.018,.103*sz,.115],[s*.224,1.425,.022,.105*sz,.125],[s*.205,1.481,.03,.073,.082],[s*.198,1.502,.03,0]],10)
+if(!low){
+plate(0x23384c,[s*.336,1.352,.064],[s*.325,1.411,.067],[s*.24,1.327,.123],.44,1.13,1.1)
+sleeve25(shoulder,elbow,ink,[[.52,.094],[.67,.089]])
+for(let j=0;j<3;j++){let k=.22+j*.073;sleeve25(elbow,hand,0x61738c,[[k,.088],[k+.019,.087]])}}
+oval(ink,...hand,.062,.071,.076)
+if(!low)for(let j=0;j<4;j++)oval(0x415165,hand[0]-.038,hand[1]+.033,hand[2]-.043+j*.028,.026,.039,.015,6)}
+
 function bot(p,t){
 let s0=p.team?0xff544d:0x31e1dc,c=roster[p.agent][2],cloth=[0x334b68,0x763348,0x453566,0x728fad,0xb9c1cf,0x693960,0x25615c,0x4e5154][p.agent],walk=p.walk?sin(t*10+p.id):0,home=mode!=='play',breath=.008*sin(t*2.7+p.id),bend=p.duck?.42:0
 low=!home&&dist(p,myPlayer())>(gl?6.5:4.3)
@@ -244,21 +322,16 @@ vertex(o,shadow,.74);vertex(a,shadow,1.07);vertex(b,shadow,1.07)}
 if(!home){
 let a=point(-.154,.031,-.014),b=point(.154,.031,.103)
 quad(a,b,[p.x+1.19,.031,p.z+.47],[p.x+.92,.031,p.z+.77],shadow,1.11)}
-origin[1]=p.up||0
-for(let s of [-1,1]){
-let x=s*(.183+bend*.18),z=s*(.127+walk*.26),lift=p.walk?.125*max(0,s*cos(t*10+p.id)):0,kx=x*.85,kz=z*.57+.065+bend*.65
-skinLoft(ink,[[x,.014+lift,z+.062,.079,.168],[x,.046+lift,z+.069,.082,.175],[x,.09+lift,z+.051,.076,.142],[x,.164+lift,z,.068,.081]],10)
-skinLoft(0x10192b,[[x,.009+lift,z+.066,.081,.172],[x,.041+lift,z+.066,.085,.18]],10)
-tendon(steel,[x,.088+lift,z],[kx,.493-bend*.27+lift,kz],.067,.086)
-tendon(ink,[x,.12+lift,z],[x*.92,.27+lift,(z+kz)/2],.078,.084)
-let ky=.49-bend*.27+lift*.78,a=.104*s
-skinLoft(cloth,[[kx,ky-.03,kz,.072],[kx,ky+.06,kz,.094],[a,ky+(.86-bend-ky)*.68,.03+z*.23,.113,.131],[a,.935-bend,-.03,.102,.123]],10)
-oval(ink,kx,ky,kz+.035,.09,.109,.083)
-plate(0x526376,[kx-.068,ky+.063,kz+.1],[kx+.068,ky+.064,kz+.1],[kx,ky-.087,kz+.114],1.1,.8,.5)
-if(!low){tendon(0x172439,[a*1.21,ky+.109,kz*.78],[a*1.17,ky+.164,kz*.7],.121,.122)
-tendon(c,[x-.047,.117+lift,z+.073],[x+.041,.117+lift,z+.074],.008,.008)}}
-origin[1]+=abs(walk)*.025-bend+breath
-origin[2]+=.044*bend*cos(p.a);origin[0]+=.044*bend*sin(p.a)
+surf25=1;origin[1]=p.up||0
+let phase=t*(bend?7:11)+p.id,air=cap((p.up||0)*2,0,1),run=(p.walk?1-air:0)*(bend?.45:1)
+let pelvis=.922-bend+breath-.047*run*abs(cos(phase))-.045*air,slide=.026*run*sin(phase)
+for(let s of [-1,1])legs25(s,[.104*s+slide,pelvis,-.03],bend,phase,run,air,cloth,c)
+origin[1]+=pelvis-.922;origin[0]+=slide*cos(origin[3]);origin[2]-=slide*sin(origin[3])
+let reload=sin(PI*cap((p.reload||0)/(p.g?1.5:1.1),0,1)),kickback=min(1,(p.flash||0)*11),lean=home&&pose25===0?-.36:0
+let elevation=cap((p.p||0)+lean-.22*run+.29*reload+.113*kickback,-.76,.76)
+let mag25=cap((reload-.31)*1.45,0,1)
+let ga=-.51+.41*reload-.13*run,gx=.06+.037*run,gy=1.412+.22*sin(elevation)-.12*reload,gz=.413-.075*kickback-.09*reload
+function grip(x,y,z){let l=z*cos(elevation)-y*sin(elevation);return [gx+x*cos(ga)+l*sin(ga),gy+y*cos(elevation)+z*sin(elevation),gz+l*cos(ga)-x*sin(ga)]}
 skinLoft(ink,[[0,.794,0,.128,.09],[0,.912,-.02,.207,.145],[0,1.013,0,.159,.119],[0,1.2,.013,.181,.13],[0,1.384,.028,.226,.151],[0,1.492,.024,.097,.104]],14)
 skinLoft(cloth,[[0,1.077,0,.168,.128],[0,1.204,.011,.19,.143],[0,1.36,.029,.244,.159],[0,1.438,.004,.216,.137],[0,1.505,.016,.102,.11]],14)
 skinLoft(0x384153,[[0,.944,-.003,.202,.157],[0,1.016,0,.186,.148]],14)
@@ -268,21 +341,45 @@ plate(c,[s*.036,1.286,.196],[s*.146,1.376,.173],[s*.045,1.311,.202],.55,1.18,1)
 tendon(ink,[s*.123,1.473,.12],[s*.153,1.125,.103],.027,.021)
 if(!low){tendon(steel,[s*.089,.935,.128],[s*.089,1.065,.129],.046,.047)
 tendon(0x131f2d,[s*.198,.763,0],[s*.189,.988,0],.048,.054)}
-let elbow=[s*.302,s>0?1.183:1.128,s>0?.061:.167],hand=s>0?[.112,1.315,.285]:[-.047,1.372,.589]
-tendon(cloth,[s*.203,1.409,.017],elbow,.093,.074)
-oval(s0,s*.226,1.387,.019,.107,.114,.114)
-tendon(ink,elbow,hand,.082,.059)
-tendon(steel,elbow,hand.map((v,i)=>elbow[i]+(v-elbow[i])*.7),.075,.084)
-oval(ink,...hand,.068,.075,.083)}
+let h=s>0?grip(.006,-.087,-.133):p.g===15?[-.27,1.21,.32]:grip(-.021,-.053,kind(p.g)===3?-.08:.209)
+if(s<0&&kind(p.g)!==3)h=along25(h,grip(-.035,-.17-.24*mag25,.081),min(1,reload*3.2))
+arm25(s,h,cloth,c,s0,p.agent)}
+if(!low){
+for(let side of [-1,1]){
+tendon(0x485970,[side*.171,1.139,.086],[side*.177,1.399,.137],.019,.023)
+for(let j=0;j<3;j++)tendon(0x63728c,[side*.146,1.13+j*.033,.106],[side*.083,1.112+j*.033,.138],.008,.009,5)}
+for(let i=0;i<4;i++)tendon(0x344156,[-.106,1.038+i*.039,.123],[.104,1.038+i*.039,.123],.011,.011,6)
+oval(0x253446,.006,1.242,-.151,.159,.211,.093)
+for(let j=0;j<3;j++)tendon(c,[-.066,1.262+j*.028,-.239],[.066,1.262+j*.028,-.239],.007,.007)}
 tendon(ink,[0,1.414,.03],[0,1.641,.022],.101,.075)
 skinLoft(c,[[0,1.384,.009,.138,.138],[0,1.455,0,.191,.184],[0,1.517,-.025,.177,.156],[0,1.561,-.045,.16,.133]],14,1,.75)
 for(let s of [-1,1])tendon(cloth,[s*.151,1.53,-.04],[s*.007,1.434,.168],.049,.034)
-if(p.agent!==7)for(let s of [-1,1]){
+if(p.agent===7){
+for(let s of [-1,1]){oval(0x40566c,.224*s,1.458,.008,.151,.121,.156);tendon(c,[s*.314,1.49,.092],[s*.219,1.536,.123],.019,.012)}
+}else if(p.agent===6){
+oval(0xe5e8db,0,1.33,-.217,.192,.217,.087)
+shape(0,1.36,-.313,.152,.046,.026,c);shape(0,1.36,-.313,.046,.152,.026,c)
+}else if(p.agent===5||p.agent===4){
+for(let s of [-1,1]){tendon(ink,[s*.102,1.276,-.194],[s*.231,1.724,-.227],.036,.011);oval(c,s*.227,1.697,-.226,.018,.042,.018)}
+}else if(p.agent===2||p.agent===3){
+skinLoft(cloth,[[0,.514,-.263,.263,.123],[0,.81,-.164,.24,.142],[0,1.211,-.117,.204,.119],[0,1.489,-.009,.173,.183]],12)
+for(let s of [-1,1])tendon(c,[s*.26,.531,-.258],[s*.177,1.231,-.12],.015,.012)
+}else for(let s of [-1,1]){
 let v=[s*.125,1.491,-.096],w=[s*.2,1.335,-.232],u=[s*(.26+.047*sin(3*t)),.91+.09*s,-.37+.064*sin(4*t)]
 plate(c,v,w,u,.95,.6,1.24);plate(cloth,[s*.115,1.425,-.11],w,u,.92,.8,.54)}
+surf25=0;let headAt=verts.length
 face23(p.agent,c)
-let [x,y,z]=point(.056,1.411,.423);origin=[x,y,z,p.a-(home?.51:0)]
-gunMesh(p.g,p.skin);if(p.flash>0&&p.g!==15)oval(0xffce71,0,0,.76,.06,.06,.159)
+let glance=(home?.44+.105*sin(t*.91):.47),tiltHead=(p.p||0)*.52-.14*reload
+for(let i=headAt;i<verts.length;i+=6){
+let x=verts[i]-origin[0],y=verts[i+1]-origin[1]-1.55,z=verts[i+2]-origin[2],a=origin[3],u=x*cos(a)-z*sin(a),v=x*sin(a)+z*cos(a)
+let d=v*cos(tiltHead)-y*sin(tiltHead),dir=a-glance
+verts[i]=origin[0]+u*cos(dir)+d*sin(dir);verts[i+1]=origin[1]+1.55+y*cos(tiltHead)+v*sin(tiltHead);verts[i+2]=origin[2]+d*cos(dir)-u*sin(dir)}
+let [x,y,z]=point(gx,gy,gz),g0=verts.length,dir=origin[3]+ga
+origin=[x,y,z,dir]
+gunMesh(p.g,p.skin,false,mag25);if(p.flash>0&&p.g!==15)oval(0xffce71,0,0,kind(p.g)===3?.22:.76,.06,.06,.159)
+let ca=cos(dir),sa=sin(dir),ct=cos(elevation),st=sin(elevation)
+for(let i=g0;i<verts.length;i+=6){let v=(verts[i]-x)*sa+(verts[i+2]-z)*ca,h=verts[i+1]-y,m=v*(ct-1)-h*st
+verts[i]+=sa*m;verts[i+1]=y+h*ct+v*st;verts[i+2]+=ca*m}
 low=false}
 function pack(){return gun+16*choice+128*skin}
 function resolveAgents(){
@@ -426,7 +523,7 @@ if(!ctx)ctx=canvas.getContext('2d',{alpha:false})
 sw=canvas.width=Math.min(W,Math.round(840*detail));sh=canvas.height=Math.round(sw*H/W)
 frame=ctx.createImageData(sw,sh);pixels=new Uint32Array(frame.data.buffer);depth=new Float32Array(pixels.length)
 }
-function raster(a,b,c,color){
+function raster(a,b,c,color,dc=0,ec=0){
 let x0=a[0],y0=a[1],u=b[0]-x0,v=b[1]-y0,m=c[0]-x0,n=c[1]-y0,det=u*n-m*v
 if(abs(det)<.001)return
 let left=max(0,Math.ceil(min(x0,b[0],c[0]))),right=min(sw-1,Math.floor(max(x0,b[0],c[0]))),top=max(0,Math.ceil(min(y0,b[1],c[1]))),bottom=min(sh-1,Math.floor(max(y0,b[1],c[1])))
@@ -435,7 +532,7 @@ let da=n/det,db=-v/det,d1=b[2]-a[2],d2=c[2]-a[2]
 for(let j=top;j<=bottom;j++){
 let A=((left-x0)*n-(j-y0)*m)/det,B=((j-y0)*u-(left-x0)*v)/det,k=j*sw+left
 for(let i=left;i<=right;i++,k++,A+=da,B+=db)if(A>=-1e-6&&B>=-1e-6&&A+B<=1.000001){
-let z=a[2]+A*d1+B*d2;if(z>=depth[k]){pixels[k]=color;depth[k]=z}}}}
+let z=a[2]+A*d1+B*d2;if(z>=depth[k]){if(dc||ec){let shade=1+A*dc+B*ec;pixels[k]=0xff000000|min(255,(color&255)*shade)|(min(255,((color>>8)&255)*shade)<<8)|(min(255,((color>>16)&255)*shade)<<16)}else pixels[k]=color;depth[k]=z}}}}
 function paint(b,x,y,z,a,p,f){
 let S=sin(a),C=cos(a),U=sin(p),V=cos(p),buf=b.data,lens=sh*.5*f
 if(b===level||b===levelArt)for(let j=0;j<sh;j++){let k=cap((.5-j/sh)*2/f+p,0,1);pixels.fill(mapId===2?0xff47231e:0xff000000|((255-188*k)|0)|((241-101*k)<<8)|((214+24*k)<<16),j*sw,(j+1)*sw)}
@@ -450,16 +547,35 @@ if((q[2]<.055)!==(r[2]<.055)){let t=(.055-q[2])/(r[2]-q[2]);pts.push([q[0]+t*(r[
 for(let q of pts){q[2]=1/q[2];q[0]=sw/2+q[0]*lens*q[2];q[1]=sh/2-q[1]*lens*q[2]}
 let k=cap((fog/3-6)/43,0,1);k=fog>108?0:k*k*(3-2*k)*.67
 let color=0xff000000|(min(255,(buf[i+3]*(1-k)+.77*k)*255))|(min(255,(buf[i+4]*(1-k)+.89*k)*255)<<8)|(min(255,(buf[i+5]*(1-k)+k)*255)<<16)
-raster(pts[0],pts[1],pts[2],color);if(pts.length===4)raster(pts[0],pts[2],pts[3],color)
+let light=buf[i+3]+buf[i+4]+buf[i+5]+.0001
+if(b!==level&&pts.length===3&&light>.01)raster(pts[0],pts[1],pts[2],color,cap((buf[i+9]+buf[i+10]+buf[i+11])/light-1,-.75,2),cap((buf[i+15]+buf[i+16]+buf[i+17])/light-1,-.75,2))
+else raster(pts[0],pts[1],pts[2],color);if(pts.length===4)raster(pts[0],pts[2],pts[3],color)
 }
 ctx.putImageData(frame,0,0)
 }
 
 function shader(type,s){let o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(program,o)}
+// Tiled RGB material map. R is woven fabric, G brushed metal, B mineral grain.
+let surf25=0,uv25=[]
+function atlas25(){
+let tex=gl.createTexture(),data=new Uint8Array(128*128*4),seed=7331
+let noise=()=>((seed=seed*16807%2147483647)/2147483647-.5)
+for(let y=0;y<128;y++){let streak=noise()*71
+for(let x=0;x<128;x++){
+let i=4*(128*y+x)
+data[i]=127+62*sin((x+y)*PI/4)+34*cos((x-y)*PI/2)+noise()*42
+data[i+1]=122+streak+17*cos(y*PI/8)+noise()*40
+data[i+2]=126+noise()*95+24*sin(x*PI/16+sin(y*PI/32))
+data[i+3]=255}}
+gl.bindTexture(gl.TEXTURE_2D,tex)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,data)
+gl.generateMipmap(gl.TEXTURE_2D)
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+gl.uniform1i(gl.getUniformLocation(program,'atlas'),0)}
 function initGL(){
 program=gl.createProgram()
-shader(gl.VERTEX_SHADER,`attribute vec3 pos,col;uniform vec3 eye;uniform vec4 rot;uniform vec2 lens;uniform float night;varying vec3 tint;varying vec3 world;
-void main(){world=pos;vec3 v=pos-eye;float z=v.x*rot.x+v.z*rot.y;float d=z*rot.w+v.y*rot.z;
+shader(gl.VERTEX_SHADER,`attribute vec3 pos,col,material;varying mediump vec3 uvMat;uniform vec3 eye;uniform vec4 rot;uniform vec2 lens;uniform float night;varying vec3 tint;varying vec3 world;
+void main(){uvMat=material;world=pos;vec3 v=pos-eye;float z=v.x*rot.x+v.z*rot.y;float d=z*rot.w+v.y*rot.z;
 gl_Position=vec4((v.x*rot.y-v.z*rot.x)*lens.x,(v.y*rot.w-z*rot.z)*lens.y,d*1.001-.066,d);
 vec3 mist=mix(vec3(.77,.89,1.),vec3(.34,.31,.61),night);
 vec3 lit=col;
@@ -469,26 +585,42 @@ lit+=rim*(pos.x>0.?vec3(.27,.04,.1):vec3(.01,.2,.19));
 lit+=.085*exp(-abs(abs(pos.z)-6.)*1.4)*vec3(.65,.6,1.);}
 tint=mix(lit,mist,(d>36.?0.:smoothstep(7.,43.,d)*.67));}`)
 shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 tint;varying vec3 world;
-uniform float masonry;
+uniform float masonry;uniform sampler2D atlas;varying mediump vec3 uvMat;
 void main(){
 vec3 rgb=tint;
+vec3 grainMap=texture2D(atlas,uvMat.xy).rgb-.5;
+if(uvMat.z>1.5){
+float stripe=.5+.5*cos(uvMat.y*3.1+uvMat.x*.57);
+rgb*=1.07+.23*grainMap.g;
+rgb+=vec3(.042,.071,.098)*pow(stripe,7.);
+}else if(uvMat.z>.5){rgb*=1.04+grainMap.r*.31;}
 if(masonry>.5){
 vec2 uv=vec2(world.x+world.z*.67,world.y+world.z*.43);
 float patina=sin(uv.x*8.+sin(uv.y*3.))*cos(uv.y*6.)*.017+cos(uv.x*1.7+uv.y)*.026;
 float grain=fract(sin(dot(floor(uv*96.),vec2(.54,.19)))*117.);
-rgb*=.97+grain*.055+patina;
+rgb*=.97+grain*.055+patina+grainMap.b*.12;
 float shade=1.-smoothstep(.06,1.3,world.y);
 if(world.y>.04)rgb*=vec3(1.)-shade*vec3(.19,.15,.095);
 else rgb*=mix(vec3(.76,.82,.91),vec3(1.),smoothstep(0.,2.,12.-abs(world.x)));
 }
 gl_FragColor=vec4(rgb,1.);}`)
-gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
+gl.linkProgram(program);gl.useProgram(program);atlas25();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
 level=gl.createBuffer();live=gl.createBuffer();weaponBuffer=gl.createBuffer();arena();scenery();upload(level)
 }
-function upload(b){if(!gl){b.data=new Float32Array(verts);verts=[];return}gl.bindBuffer(gl.ARRAY_BUFFER,b);b.n=verts.length/6;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),b===level?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);verts=[]}
+function upload(b){if(!gl){b.data=new Float32Array(verts);verts=[];return}b.uv??=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b.uv);uv25.length=verts.length/2;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv25),b===level?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);uv25=[]
+gl.bindBuffer(gl.ARRAY_BUFFER,b);b.n=verts.length/6;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),b===level?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);verts=[]}
 function render(b,x,y,z,a,p,f){if(!gl)return paint(b,x,y,z,a,p,f);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let [key,i] of [['pos',0],['col',12]]){let l=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i)}
+let attr=gl.getAttribLocation(program,'material')
+gl.bindBuffer(gl.ARRAY_BUFFER,b.uv);gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,12,0)
 gl.uniform1f(gl.getUniformLocation(program,'masonry'),b===level?1:0);gl.uniform1f(gl.getUniformLocation(program,'night'),mapId===2&&b!==weaponBuffer?1:0);gl.uniform3f(gl.getUniformLocation(program,'eye'),x,y,z);gl.uniform4f(gl.getUniformLocation(program,'rot'),sin(a),cos(a),sin(p),cos(p));gl.uniform2f(gl.getUniformLocation(program,'lens'),f*H/W,f);gl.drawArrays(gl.TRIANGLES,0,b.n)}
-function vertex(q,c,s){verts.push(...q,(c>>16)*s/255,((c>>8)&255)*s/255,(c&255)*s/255)}
+function vertex(q,c,s){
+if(gl&&!dedicated){
+let x=q[0]-origin[0],y=q[1]-origin[1],z=q[2]-origin[2],i=verts.length/2
+if(surf25){let ca=cos(origin[3]),sa=sin(origin[3]),u=x*ca-z*sa,v=x*sa+z*ca
+uv25[i]=surf25===2?3*v+u:2.5*u+v;uv25[i+1]=y*3+.64*u-.48*v}
+else{uv25[i]=.34*x+.27*z;uv25[i+1]=.69*y-.21*z}
+uv25[i+2]=surf25}
+verts.push(...q,(c>>16)*s/255,((c>>8)&255)*s/255,(c&255)*s/255)}
 function point(x,y,z){let [X,Y,Z,a]=origin;return [X+x*cos(a)+z*sin(a),Y+y,Z+z*cos(a)-x*sin(a)]}
 function quad(a,b,c,d,k,s){for(let q of [a,b,c,a,c,d])vertex(q,k,s)}
 // Rounded rectangular rings form bevelled armor and hard surface props.
@@ -1378,12 +1510,13 @@ gunMesh(15,p.skin,true);offhand(palettes[p.skin][2],t);return}
 let x=.257*free-.23*look+m.sway*free-.082*reload,y=-.17-.087*free+bob+.122*look-.21*drop-.085*reload+.016*m.k
 origin=[x,y,.776-.06*m.k+.067*look,-.196*free-1.19*look+.56*reload+.24*drop]
 let start=verts.length
-gunMesh(p.g,p.skin,true)
-let magTravel=reload*cap((p.reload-.24)*4,0,1)
-if(p.reload&&kind(p.g)!==3){
-tilt(-.04,-.18-.25*magTravel,.053,.089,.2,.109,steel,.012,-.21)
-shape(-.082,-.205-.25*magTravel,.079,.16,.106,.132,ink,.018)
-for(let i=0;i<4;i++)shape(-.077,-.166-.25*magTravel+i*-.024,.008,.124,.021,.041,0x546777,.006)}
+let magTravel=cap((reload-.31)*1.45,0,1)
+gunMesh(p.g,p.skin,true,magTravel)
+if(magTravel>=.05&&kind(p.g)!==3){
+let a=[-.176,-.37,-.04],b=[-.069,-.174-.24*magTravel,.081]
+sleeve25(a,b,0x304363,[[0,.082],[.64,.068],[.8,.073],[1,.056]])
+oval(ink,...b,.066,.075,.088)
+for(let i=0;i<4;i++)tendon(steel,[-.089,b[1]-.045+i*.027,.044],[-.008,b[1]-.045+i*.027,.018],.015,.013,6)}
 if(p.flash){
 let tip=kind(p.g)===3?.18:kind(p.g)===2?.91:p.g===0?.84:.68
 for(let i=0;i<4;i++)tilt(0,.022,tip,.025,.044+.04*m.k,.14+.15*m.k,i%2?0xffb659:0xffefaf,0,sin(i*9+t)*.38,i*1.2)}
@@ -1394,28 +1527,46 @@ verts[i]=x+cr*dx-sr*dy;verts[i+1]=y+sr*dx+cr*dy+lift*(verts[i+2]-.56)}
 }
 function studio(t){
 origin=[-2,1.24,-14,0];let k=W/H,c=roster[choice][2],x=k*1.23
-let X=k*5
-let a=point(-X,-5,6),b=point(X,-5,6),d=point(X,5,6),e=point(-X,5,6)
-for(let i=0;i<48;i++){let y=-4+i/6
-quad(point(-X,y,6),point(X,y,6),point(X,y+.169,6),point(-X,y+.169,6),0x467995,1.21-i*.018)}
-for(let j=0;j<7;j++){
-let u=(j-2)*.86
-plate(j%2?0x497e9c:0x294661,[u-3,-4,5.85],[u+3,4,5.85],[u+2,4,5.85],.92,.75,1)}
+let X=k*5,sky=[[243,157,112],[234,129,126],[106,108,166],[36,58,112],[14,34,64]]
+for(let i=0;i<96;i++){
+let h=-2+i*.06,m=cap((h+1.12)*.95,0,3.999),j=Math.floor(m),v=along25(sky[j],sky[j+1],m-j).map(Math.floor)
+quad(point(-X,h,6),point(X,h,6),point(X,h+.061,6),point(-X,h+.061,6),(v[0]<<16)+(v[1]<<8)+v[2],1)}
+let sunX=k*1.273,sunY=.25
 for(let i=0;i<72;i++){
-let a=2*i*PI/72,b=a+PI/36,R=1.67
-let pt=(a,r)=>point(x+r*sin(a),-.15+r*cos(a),4.1)
-quad(pt(a,R),pt(b,R),pt(b,R-.028),pt(a,R-.028),c,.89)
-if(i%6===0)quad(pt(a,R+.076),pt(a+.005,R+.076),pt(a+.005,R+.19),pt(a,R+.19),white,.95)}
-quad(point(-X,-1.24,.5),point(X,-1.24,.5),point(X,-1.24,5.5),point(-X,-1.24,5.5),0x30485e,1)
+let a=2*i*PI/72,b=a+PI/36,R=1.267
+let pt=(a,r)=>point(sunX+r*sin(a),sunY+r*cos(a),5.29)
+for(let v of [pt(a,0),pt(a,R),pt(b,R)])vertex(v,0xffdfab,.99+(v[1]-1.5)*.124)
+quad(pt(a,R+.12),pt(b,R+.12),pt(b,R+.129),pt(a,R+.129),0xffdfb3,1)}
+for(let i=0;i<21;i++){
+let m=sin(i*76.24)*5+.1*sin(t*.11+i),h=.4+1.67*sin(54*i),l=.18+.64*abs(sin(41*i))
+plate(0xe9999b,[m-l,h,5.215],[m,h+.064,5.215],[m+l,h-.013,5.215],.86,1.06,.85)}
+for(let j=0;j<3;j++){
+let z=5-j*.52
+for(let i=-24;i<24;i++){
+let m=i*.312,h=-.55-j*.3+.56*abs(sin(27*i+19*j))+.47*cos(.74*i+j),q=[0x935976,0x513f65,0x242b4a][j]
+if(i%5===0)h+=.337
+quad(point(m,-2.3,z),point(m+.318,-2.3,z),point(m+.318,h,z),point(m,h,z),q,1)
+if(!j)continue
+for(let n=0;n<3;n++)if(sin(i+n)>-.38)shape(m+.153,h-.12-n*.105,z-.025,.185,.022,.017,n%2?0xeb9173:0x7295b5)
+if(i%5===0){shape(m+.161,h+.117,z,.019,.27,.021,q);shape(m+.161,h+.251,z,.026,.033,.031,peach)}}}
+for(let j of [-1,1]){
+let mid=sunX*.72+j*1.47
+quad(point(mid-.033,-1.4,3.45),point(mid+.033,-1.4,3.45),point(mid+.033,2.5,3.45),point(mid-.033,2.5,3.45),ink,1)}
+shape(0,-.943,3.4,X*2,.053,.075,ink)
+for(let i=0;i<23;i++){let h=1.4+i*.115
+quad(point(-X,-1.24,h),point(X,-1.24,h),point(X,-1.24,h+.116),point(-X,-1.24,h+.116),0x365070,.57+i*.02)}
+for(let i=0;i<48;i++){let a=i*PI/24,b=a+PI/24,pt=(j,r)=>point(.54*k+r*sin(j),-1.228,2.29+r*cos(j))
+quad(pt(a,.72),pt(b,.72),pt(b,.733),pt(a,.733),c,1)}
 origin=[0,0,0,0];upload(levelArt);render(levelArt,-2,1.24,-14,0,-.075,1.74)}
 let levelArt
 function draw(t){
 g.clearRect(0,0,W,H);if(mapId===2)gl?.clearColor(.115,.116,.27,1);else gl?.clearColor(.35,.72,.96,1);gl?.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 if(mode!=='play'){
 if(page===2){gallery(t);return}
-let a=1.26+sin(t*.45)*.09+rotation
+let a=1.07+sin(t*.45)*.078+rotation
 if(!levelArt)levelArt=gl?gl.createBuffer():{};studio(t);
-bot({team:0,x:-2+.54*(W/H)/(page===1?zoom:1),z:-14+2.29/(page===1?zoom:1),a:PI+a,id:2,g:gun,skin,agent:choice},t)
+let pose=page===1?pose25:0
+bot({team:0,walk:pose===1,duck:pose===2,reload:pose===3?(t%2.15<1.6?1.5*(1-t%2.15/1.6):0):0,flash:pose===4&&t%1.6<.58?max(0,.09-t%.14):0,x:-2+.54*(W/H)/(page===1?zoom:1),z:-14+2.29/(page===1?zoom:1),a:PI+a,id:2,g:gun,skin,agent:choice},t)
 upload(live);render(live,-2,1.24,-14,0,-.075,1.74);return}
 let p=viewer();if(!p)return;ambience(p,t)
 let own=p===myPlayer(),ox=yaw,oy=pitch
