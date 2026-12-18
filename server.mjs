@@ -1,4 +1,4 @@
-// Soda Rush 2.4 – authoritative match process. Node.js 20+, no packages.
+// Soda Rush 2.6 – authoritative match process. Node.js 20+, no packages.
 import http from 'node:http'
 import vm from 'node:vm'
 import {readFileSync} from 'node:fs'
@@ -35,7 +35,7 @@ function create(config){
  rooms.set(room,instance);return instance
 }
 function sync(d){
- const config={mapId:[1,2].includes(d.mapId)?d.mapId:0,demolition:d.demolition!==false,size:d.size===3?3:5,quick:d.action==='quick'}
+ const config={mapId:[1,2,3,4].includes(d.mapId)?d.mapId:0,demolition:d.demolition!==false,size:d.size===3?3:5,quick:d.action==='quick'}
  let m=rooms.get(d.room)
  if(d.action){
  if(!['create','join','quick'].includes(d.action)||typeof d.secret!=='string'||d.secret.length<20||d.secret.length>150)return {err:'无效的连接信息'}
@@ -72,7 +72,8 @@ const server=http.createServer(async(req,res)=>{
  const reply=(obj,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(obj))}
  try{
  let path=req.url.split('?')[0]
- if(req.method==='GET'&&path==='/health')return reply({version:'2.4',rooms:rooms.size})
+ if(req.method==='GET'&&['/squad-0.js','/squad-1.js'].includes(path)){res.writeHead(200,{'Content-Type':'application/javascript'});return res.end(readFileSync(new URL('.'+path,import.meta.url)))}
+ if(req.method==='GET'&&path==='/health')return reply({version:'2.6',rooms:rooms.size})
  if(req.method==='GET'&&path==='/rooms')return reply([...rooms.values()].map(m=>({room:m.room,...m.engine.list()})).filter(o=>o.quick&&o.mode==='room'&&o.count))
  if(req.method==='GET'&&['/','/index.html','/classic.html'].includes(path)){
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
@@ -84,4 +85,4 @@ const server=http.createServer(async(req,res)=>{
  reply(sync(JSON.parse(raw)))
  }catch(e){console.error(e.message);if(!res.headersSent)reply({},400);else res.end()}
 })
-server.listen(Number(process.env.PORT)||8787,process.env.HOST||'127.0.0.1',()=>console.log('Soda Rush 2.4 listening on',server.address()))
+server.listen(Number(process.env.PORT)||8787,process.env.HOST||'127.0.0.1',()=>console.log('Soda Rush 2.6 listening on',server.address()))
